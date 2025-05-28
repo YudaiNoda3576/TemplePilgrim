@@ -16,7 +16,7 @@ export default function StatsCards() {
 
   const cards = [
     {
-      title: "Today's Visits",
+      title: "本日のお参り",
       value: stats?.todayVisits || 0,
       icon: Calendar,
       color: "blue",
@@ -24,7 +24,7 @@ export default function StatsCards() {
       textColor: "text-temple-blue",
     },
     {
-      title: "Total Parishioners",
+      title: "檀家総数",
       value: stats?.totalParishioners || 0,
       icon: Users,
       color: "green",
@@ -32,7 +32,7 @@ export default function StatsCards() {
       textColor: "text-temple-green",
     },
     {
-      title: "Memorial Records",
+      title: "過去帳記録数",
       value: stats?.memorialRecords || 0,
       icon: Book,
       color: "purple",
@@ -40,7 +40,7 @@ export default function StatsCards() {
       textColor: "text-temple-purple",
     },
     {
-      title: "Active Staff",
+      title: "寺務員数",
       value: stats?.activeStaff || 0,
       icon: UserRoundCheck,
       color: "red",

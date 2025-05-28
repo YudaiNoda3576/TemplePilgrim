@@ -21,10 +21,10 @@ export default function RecentActivity() {
       <Card>
         <CardHeader className="border-b border-gray-200">
           <div className="flex items-center justify-between">
-            <CardTitle className="text-lg font-medium text-gray-900">Recent Visits</CardTitle>
+            <CardTitle className="text-lg font-medium text-gray-900">最近のお参り</CardTitle>
             <Link href="/visits">
               <Button variant="ghost" size="sm" className="text-temple-blue hover:text-blue-700">
-                View All <ArrowRight className="w-4 h-4 ml-1" />
+                すべて表示 <ArrowRight className="w-4 h-4 ml-1" />
               </Button>
             </Link>
           </div>
@@ -83,10 +83,10 @@ export default function RecentActivity() {
       <Card>
         <CardHeader className="border-b border-gray-200">
           <div className="flex items-center justify-between">
-            <CardTitle className="text-lg font-medium text-gray-900">Upcoming Memorial Dates</CardTitle>
+            <CardTitle className="text-lg font-medium text-gray-900">今月の年忌法要</CardTitle>
             <Link href="/memorial">
               <Button variant="ghost" size="sm" className="text-temple-blue hover:text-blue-700">
-                View All <ArrowRight className="w-4 h-4 ml-1" />
+                すべて表示 <ArrowRight className="w-4 h-4 ml-1" />
               </Button>
             </Link>
           </div>
