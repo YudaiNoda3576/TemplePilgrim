@@ -88,7 +88,7 @@ export default function Visits() {
             <div className="relative">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
               <Input
-                placeholder="Search visits..."
+                placeholder="お参り記録を検索..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="pl-10 w-80"
@@ -109,17 +109,17 @@ export default function Visits() {
             <div className="text-center py-12">
               <Calendar className="w-12 h-12 mx-auto text-gray-300 mb-4" />
               <h3 className="text-lg font-medium text-gray-900 mb-2">
-                {searchQuery ? "No visits found" : "No visit records yet"}
+                {searchQuery ? "お参り記録が見つかりません" : "お参り記録がまだありません"}
               </h3>
               <p className="text-gray-500 mb-4">
-                {searchQuery ? "Try adjusting your search terms" : "Start by recording your first temple visit"}
+                {searchQuery ? "検索条件を変更してお試しください" : "最初のお参り記録を追加してください"}
               </p>
               {!searchQuery && (
                 <Dialog open={visitDialogOpen} onOpenChange={setVisitDialogOpen}>
                   <DialogTrigger asChild>
                     <Button className="bg-temple-blue hover:bg-blue-700">
                       <Plus className="w-4 h-4 mr-2" />
-                      Record First Visit
+                      最初のお参り記録
                     </Button>
                   </DialogTrigger>
                 </Dialog>
@@ -130,12 +130,12 @@ export default function Visits() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Parishioner</TableHead>
-                    <TableHead>Visit Type</TableHead>
-                    <TableHead>Date & Time</TableHead>
-                    <TableHead>Staff</TableHead>
-                    <TableHead>Remarks</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
+                    <TableHead>檀家</TableHead>
+                    <TableHead>お参りの種類</TableHead>
+                    <TableHead>日時</TableHead>
+                    <TableHead>対応寺務員</TableHead>
+                    <TableHead>備考</TableHead>
+                    <TableHead className="text-right">操作</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -174,18 +174,18 @@ export default function Visits() {
                             </AlertDialogTrigger>
                             <AlertDialogContent>
                               <AlertDialogHeader>
-                                <AlertDialogTitle>Delete Visit Record</AlertDialogTitle>
+                                <AlertDialogTitle>お参り記録の削除</AlertDialogTitle>
                                 <AlertDialogDescription>
-                                  Are you sure you want to delete this visit record? This action cannot be undone.
+                                  このお参り記録を削除してもよろしいですか？この操作は元に戻すことができません。
                                 </AlertDialogDescription>
                               </AlertDialogHeader>
                               <AlertDialogFooter>
-                                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                <AlertDialogCancel>キャンセル</AlertDialogCancel>
                                 <AlertDialogAction
                                   onClick={() => deleteVisitMutation.mutate(visit.id)}
                                   className="bg-red-600 hover:bg-red-700"
                                 >
-                                  Delete
+                                  削除
                                 </AlertDialogAction>
                               </AlertDialogFooter>
                             </AlertDialogContent>
