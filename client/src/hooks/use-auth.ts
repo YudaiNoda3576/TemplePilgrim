@@ -20,7 +20,7 @@ export function useAuth() {
   );
   const queryClient = useQueryClient();
 
-  const { data: user, isLoading } = useQuery({
+  const { data: user, isLoading, refetch } = useQuery({
     queryKey: ["/api/auth/me"],
     enabled: !!token,
   });
@@ -30,10 +30,12 @@ export function useAuth() {
       const res = await apiRequest("POST", "/api/auth/login", credentials);
       return res.json();
     },
-    onSuccess: (data) => {
+    onSuccess: async (data) => {
       localStorage.setItem("temple_auth_token", data.token);
       setToken(data.token);
       queryClient.invalidateQueries({ queryKey: ["/api/auth/me"] });
+      // Force refetch user data immediately after login
+      await refetch();
     },
   });
 
@@ -43,22 +45,10 @@ export function useAuth() {
     queryClient.clear();
   };
 
-  const isAuthenticated = !!token && !!user;
-  const isAdmin = user?.role === "admin";
+  const isAuthenticated = !!token && !!user && !isLoading;
+  const isAdmin = (user as User)?.role === "admin";
 
-  useEffect(() => {
-    if (token) {
-      // Set up axios interceptor for authenticated requests
-      const originalFetch = window.fetch;
-      window.fetch = function (input, init) {
-        const headers = {
-          ...((init?.headers as Record<string, string>) || {}),
-          Authorization: `Bearer ${token}`,
-        };
-        return originalFetch(input, { ...init, headers });
-      };
-    }
-  }, [token]);
+
 
   return {
     user,
