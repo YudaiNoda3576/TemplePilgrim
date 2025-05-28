@@ -55,8 +55,8 @@ export default function VisitForm({ onSuccess, onCancel, initialData }: VisitFor
     },
     onSuccess: () => {
       toast({
-        title: "Success",
-        description: "Visit record created successfully",
+        title: "成功",
+        description: "お参り記録が正常に作成されました",
       });
       queryClient.invalidateQueries({ queryKey: ["/api/visits"] });
       queryClient.invalidateQueries({ queryKey: ["/api/dashboard/stats"] });
@@ -64,8 +64,8 @@ export default function VisitForm({ onSuccess, onCancel, initialData }: VisitFor
     },
     onError: (error: any) => {
       toast({
-        title: "Error",
-        description: error.message || "Failed to create visit record",
+        title: "エラー",
+        description: error.message || "お参り記録の作成に失敗しました",
         variant: "destructive",
       });
     },
@@ -79,13 +79,13 @@ export default function VisitForm({ onSuccess, onCancel, initialData }: VisitFor
     <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label htmlFor="parishionerId">Parishioner</Label>
+          <Label htmlFor="parishionerId">檀家</Label>
           <Select
             value={form.watch("parishionerId")?.toString()}
             onValueChange={(value) => form.setValue("parishionerId", parseInt(value))}
           >
             <SelectTrigger>
-              <SelectValue placeholder="Select Parishioner" />
+              <SelectValue placeholder="檀家を選択してください" />
             </SelectTrigger>
             <SelectContent>
               {parishioners?.map((parishioner) => (
@@ -103,13 +103,13 @@ export default function VisitForm({ onSuccess, onCancel, initialData }: VisitFor
         </div>
 
         <div>
-          <Label htmlFor="staffId">Attending Staff</Label>
+          <Label htmlFor="staffId">対応寺務員</Label>
           <Select
             value={form.watch("staffId")?.toString()}
             onValueChange={(value) => form.setValue("staffId", parseInt(value))}
           >
             <SelectTrigger>
-              <SelectValue placeholder="Select Staff Member" />
+              <SelectValue placeholder="寺務員を選択してください" />
             </SelectTrigger>
             <SelectContent>
               {staff?.map((member) => (
@@ -129,7 +129,7 @@ export default function VisitForm({ onSuccess, onCancel, initialData }: VisitFor
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label htmlFor="visitedAt">Date & Time</Label>
+          <Label htmlFor="visitedAt">お参り日時</Label>
           <Input
             id="visitedAt"
             type="datetime-local"
@@ -146,13 +146,13 @@ export default function VisitForm({ onSuccess, onCancel, initialData }: VisitFor
         </div>
 
         <div>
-          <Label htmlFor="visitType">Visit Type</Label>
+          <Label htmlFor="visitType">お参りの種類</Label>
           <Select
             value={form.watch("visitType")}
             onValueChange={(value) => form.setValue("visitType", value)}
           >
             <SelectTrigger>
-              <SelectValue placeholder="Select Type" />
+              <SelectValue placeholder="種類を選択してください" />
             </SelectTrigger>
             <SelectContent>
               {visitTypes.map((type) => (
@@ -171,11 +171,11 @@ export default function VisitForm({ onSuccess, onCancel, initialData }: VisitFor
       </div>
 
       <div>
-        <Label htmlFor="remarks">Remarks (Optional)</Label>
+        <Label htmlFor="remarks">備考（任意）</Label>
         <Textarea
           id="remarks"
           {...form.register("remarks")}
-          placeholder="Additional notes about the visit..."
+          placeholder="お参りに関する追加情報をご記入ください..."
           className="mt-1"
           rows={4}
         />
@@ -184,7 +184,7 @@ export default function VisitForm({ onSuccess, onCancel, initialData }: VisitFor
       <div className="flex justify-end space-x-3 pt-4 border-t border-gray-200">
         {onCancel && (
           <Button type="button" variant="outline" onClick={onCancel}>
-            Cancel
+            キャンセル
           </Button>
         )}
         <Button
@@ -192,7 +192,7 @@ export default function VisitForm({ onSuccess, onCancel, initialData }: VisitFor
           className="bg-temple-blue hover:bg-blue-700"
           disabled={createVisitMutation.isPending}
         >
-          {createVisitMutation.isPending ? "Saving..." : "Save Visit Record"}
+          {createVisitMutation.isPending ? "保存中..." : "お参り記録を保存"}
         </Button>
       </div>
     </form>
