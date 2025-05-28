@@ -1,0 +1,441 @@
+import type { Express, Request, Response } from "express";
+import { createServer, type Server } from "http";
+import jwt from "jsonwebtoken";
+import bcrypt from "bcrypt";
+import { storage } from "./storage";
+import { 
+  loginSchema, 
+  insertParishionerSchema, 
+  insertVisitSchema, 
+  insertMemorialRecordSchema,
+  inviteStaffSchema,
+  insertUserSchema 
+} from "@shared/schema";
+import { nanoid } from "nanoid";
+
+const JWT_SECRET = process.env.JWT_SECRET || "temple-management-secret-key";
+
+interface AuthRequest extends Request {
+  user?: { id: number; email: string; role: string };
+}
+
+// Middleware to verify JWT token
+const authenticateToken = async (req: AuthRequest, res: Response, next: Function) => {
+  const authHeader = req.headers.authorization;
+  const token = authHeader && authHeader.split(' ')[1];
+
+  if (!token) {
+    return res.status(401).json({ message: "Access token required" });
+  }
+
+  try {
+    const decoded = jwt.verify(token, JWT_SECRET) as any;
+    const user = await storage.getUser(decoded.userId);
+    if (!user || !user.isActive) {
+      return res.status(401).json({ message: "Invalid or inactive user" });
+    }
+    req.user = { id: user.id, email: user.email, role: user.role };
+    next();
+  } catch (error) {
+    return res.status(403).json({ message: "Invalid token" });
+  }
+};
+
+// Middleware to check admin role
+const requireAdmin = (req: AuthRequest, res: Response, next: Function) => {
+  if (req.user?.role !== "admin") {
+    return res.status(403).json({ message: "Admin access required" });
+  }
+  next();
+};
+
+export async function registerRoutes(app: Express): Promise<Server> {
+  // Authentication routes
+  app.post("/api/auth/login", async (req: Request, res: Response) => {
+    try {
+      const { email, password } = loginSchema.parse(req.body);
+      
+      const user = await storage.getUserByEmail(email);
+      if (!user || !user.isActive) {
+        return res.status(401).json({ message: "Invalid credentials" });
+      }
+
+      const isValidPassword = await bcrypt.compare(password, user.password);
+      if (!isValidPassword) {
+        return res.status(401).json({ message: "Invalid credentials" });
+      }
+
+      const token = jwt.sign(
+        { userId: user.id, email: user.email, role: user.role },
+        JWT_SECRET,
+        { expiresIn: "24h" }
+      );
+
+      res.json({
+        token,
+        user: {
+          id: user.id,
+          name: user.name,
+          email: user.email,
+          role: user.role,
+        },
+      });
+    } catch (error) {
+      res.status(400).json({ message: "Invalid request data" });
+    }
+  });
+
+  app.get("/api/auth/me", authenticateToken, async (req: AuthRequest, res: Response) => {
+    try {
+      const user = await storage.getUser(req.user!.id);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      res.json({
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+      });
+    } catch (error) {
+      res.status(500).json({ message: "Server error" });
+    }
+  });
+
+  // Staff management routes (Admin only)
+  app.get("/api/staff", authenticateToken, requireAdmin, async (req: AuthRequest, res: Response) => {
+    try {
+      const staff = await storage.getAllStaff();
+      const staffWithoutPasswords = staff.map(({ password, ...user }) => user);
+      res.json(staffWithoutPasswords);
+    } catch (error) {
+      res.status(500).json({ message: "Server error" });
+    }
+  });
+
+  app.post("/api/staff/invite", authenticateToken, requireAdmin, async (req: AuthRequest, res: Response) => {
+    try {
+      const { name, email, role } = inviteStaffSchema.parse(req.body);
+      
+      // Check if user already exists
+      const existingUser = await storage.getUserByEmail(email);
+      if (existingUser) {
+        return res.status(400).json({ message: "User already exists" });
+      }
+
+      // Generate invite token
+      const inviteToken = nanoid(32);
+      const inviteExpires = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000); // 7 days
+
+      // Create temporary password (will be changed on first login)
+      const tempPassword = nanoid(12);
+      
+      const newUser = await storage.createUser({
+        name,
+        email,
+        password: tempPassword,
+        role,
+        isActive: false,
+        inviteToken,
+        inviteExpires,
+      });
+
+      // In a real app, you would send an email here
+      res.json({ 
+        message: "Invitation sent successfully",
+        inviteToken, // In production, this would be sent via email
+        tempPassword, // In production, this would be handled securely
+      });
+    } catch (error) {
+      res.status(400).json({ message: "Invalid request data" });
+    }
+  });
+
+  app.post("/api/staff/accept-invite", async (req: Request, res: Response) => {
+    try {
+      const { inviteToken, password } = req.body;
+      
+      const user = await storage.getUserByEmail(req.body.email);
+      if (!user || user.inviteToken !== inviteToken) {
+        return res.status(400).json({ message: "Invalid invitation" });
+      }
+
+      if (user.inviteExpires && new Date() > user.inviteExpires) {
+        return res.status(400).json({ message: "Invitation expired" });
+      }
+
+      await storage.updateUser(user.id, {
+        password,
+        isActive: true,
+        inviteToken: null,
+        inviteExpires: null,
+      });
+
+      res.json({ message: "Account activated successfully" });
+    } catch (error) {
+      res.status(400).json({ message: "Invalid request data" });
+    }
+  });
+
+  // Dashboard stats
+  app.get("/api/dashboard/stats", authenticateToken, async (req: AuthRequest, res: Response) => {
+    try {
+      const allVisits = await storage.getAllVisits();
+      const allParishioners = await storage.getAllParishioners();
+      const allMemorialRecords = await storage.getAllMemorialRecords();
+      const allStaff = await storage.getAllStaff();
+
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const tomorrow = new Date(today);
+      tomorrow.setDate(tomorrow.getDate() + 1);
+
+      const todayVisits = allVisits.filter(visit => {
+        const visitDate = new Date(visit.visitedAt);
+        return visitDate >= today && visitDate < tomorrow;
+      });
+
+      res.json({
+        todayVisits: todayVisits.length,
+        totalParishioners: allParishioners.length,
+        memorialRecords: allMemorialRecords.length,
+        activeStaff: allStaff.filter(s => s.isActive).length,
+      });
+    } catch (error) {
+      res.status(500).json({ message: "Server error" });
+    }
+  });
+
+  // Parishioner routes
+  app.get("/api/parishioners", authenticateToken, async (req: AuthRequest, res: Response) => {
+    try {
+      const { search } = req.query;
+      let parishioners;
+      
+      if (search && typeof search === "string") {
+        parishioners = await storage.searchParishioners(search);
+      } else {
+        parishioners = await storage.getAllParishioners();
+      }
+      
+      res.json(parishioners);
+    } catch (error) {
+      res.status(500).json({ message: "Server error" });
+    }
+  });
+
+  app.get("/api/parishioners/:id", authenticateToken, async (req: AuthRequest, res: Response) => {
+    try {
+      const id = parseInt(req.params.id);
+      const parishioner = await storage.getParishioner(id);
+      
+      if (!parishioner) {
+        return res.status(404).json({ message: "Parishioner not found" });
+      }
+      
+      res.json(parishioner);
+    } catch (error) {
+      res.status(500).json({ message: "Server error" });
+    }
+  });
+
+  app.post("/api/parishioners", authenticateToken, async (req: AuthRequest, res: Response) => {
+    try {
+      const parishionerData = insertParishionerSchema.parse(req.body);
+      const parishioner = await storage.createParishioner(parishionerData);
+      res.status(201).json(parishioner);
+    } catch (error) {
+      res.status(400).json({ message: "Invalid request data" });
+    }
+  });
+
+  app.put("/api/parishioners/:id", authenticateToken, async (req: AuthRequest, res: Response) => {
+    try {
+      const id = parseInt(req.params.id);
+      const updates = insertParishionerSchema.partial().parse(req.body);
+      const parishioner = await storage.updateParishioner(id, updates);
+      
+      if (!parishioner) {
+        return res.status(404).json({ message: "Parishioner not found" });
+      }
+      
+      res.json(parishioner);
+    } catch (error) {
+      res.status(400).json({ message: "Invalid request data" });
+    }
+  });
+
+  app.delete("/api/parishioners/:id", authenticateToken, async (req: AuthRequest, res: Response) => {
+    try {
+      const id = parseInt(req.params.id);
+      const deleted = await storage.deleteParishioner(id);
+      
+      if (!deleted) {
+        return res.status(404).json({ message: "Parishioner not found" });
+      }
+      
+      res.json({ message: "Parishioner deleted successfully" });
+    } catch (error) {
+      res.status(500).json({ message: "Server error" });
+    }
+  });
+
+  // Visit routes
+  app.get("/api/visits", authenticateToken, async (req: AuthRequest, res: Response) => {
+    try {
+      const { parishionerId, staffId, recent } = req.query;
+      
+      let visits;
+      if (parishionerId) {
+        visits = await storage.getVisitsByParishioner(parseInt(parishionerId as string));
+      } else if (staffId) {
+        visits = await storage.getVisitsByStaff(parseInt(staffId as string));
+      } else if (recent) {
+        visits = await storage.getRecentVisits(parseInt(recent as string) || 10);
+      } else {
+        visits = await storage.getAllVisits();
+      }
+      
+      res.json(visits);
+    } catch (error) {
+      res.status(500).json({ message: "Server error" });
+    }
+  });
+
+  app.get("/api/visits/:id", authenticateToken, async (req: AuthRequest, res: Response) => {
+    try {
+      const id = parseInt(req.params.id);
+      const visit = await storage.getVisit(id);
+      
+      if (!visit) {
+        return res.status(404).json({ message: "Visit not found" });
+      }
+      
+      res.json(visit);
+    } catch (error) {
+      res.status(500).json({ message: "Server error" });
+    }
+  });
+
+  app.post("/api/visits", authenticateToken, async (req: AuthRequest, res: Response) => {
+    try {
+      const visitData = insertVisitSchema.parse(req.body);
+      const visit = await storage.createVisit(visitData);
+      res.status(201).json(visit);
+    } catch (error) {
+      res.status(400).json({ message: "Invalid request data" });
+    }
+  });
+
+  app.put("/api/visits/:id", authenticateToken, async (req: AuthRequest, res: Response) => {
+    try {
+      const id = parseInt(req.params.id);
+      const updates = insertVisitSchema.partial().parse(req.body);
+      const visit = await storage.updateVisit(id, updates);
+      
+      if (!visit) {
+        return res.status(404).json({ message: "Visit not found" });
+      }
+      
+      res.json(visit);
+    } catch (error) {
+      res.status(400).json({ message: "Invalid request data" });
+    }
+  });
+
+  app.delete("/api/visits/:id", authenticateToken, async (req: AuthRequest, res: Response) => {
+    try {
+      const id = parseInt(req.params.id);
+      const deleted = await storage.deleteVisit(id);
+      
+      if (!deleted) {
+        return res.status(404).json({ message: "Visit not found" });
+      }
+      
+      res.json({ message: "Visit deleted successfully" });
+    } catch (error) {
+      res.status(500).json({ message: "Server error" });
+    }
+  });
+
+  // Memorial record routes
+  app.get("/api/memorial-records", authenticateToken, async (req: AuthRequest, res: Response) => {
+    try {
+      const { parishionerId, upcoming } = req.query;
+      
+      let records;
+      if (parishionerId) {
+        const parishionerRecords = await storage.getMemorialRecordsByParishioner(parseInt(parishionerId as string));
+        records = parishionerRecords;
+      } else if (upcoming) {
+        records = await storage.getUpcomingMemorialDates();
+      } else {
+        records = await storage.getAllMemorialRecords();
+      }
+      
+      res.json(records);
+    } catch (error) {
+      res.status(500).json({ message: "Server error" });
+    }
+  });
+
+  app.get("/api/memorial-records/:id", authenticateToken, async (req: AuthRequest, res: Response) => {
+    try {
+      const id = parseInt(req.params.id);
+      const record = await storage.getMemorialRecord(id);
+      
+      if (!record) {
+        return res.status(404).json({ message: "Memorial record not found" });
+      }
+      
+      res.json(record);
+    } catch (error) {
+      res.status(500).json({ message: "Server error" });
+    }
+  });
+
+  app.post("/api/memorial-records", authenticateToken, async (req: AuthRequest, res: Response) => {
+    try {
+      const recordData = insertMemorialRecordSchema.parse(req.body);
+      const record = await storage.createMemorialRecord(recordData);
+      res.status(201).json(record);
+    } catch (error) {
+      res.status(400).json({ message: "Invalid request data" });
+    }
+  });
+
+  app.put("/api/memorial-records/:id", authenticateToken, async (req: AuthRequest, res: Response) => {
+    try {
+      const id = parseInt(req.params.id);
+      const updates = insertMemorialRecordSchema.partial().parse(req.body);
+      const record = await storage.updateMemorialRecord(id, updates);
+      
+      if (!record) {
+        return res.status(404).json({ message: "Memorial record not found" });
+      }
+      
+      res.json(record);
+    } catch (error) {
+      res.status(400).json({ message: "Invalid request data" });
+    }
+  });
+
+  app.delete("/api/memorial-records/:id", authenticateToken, async (req: AuthRequest, res: Response) => {
+    try {
+      const id = parseInt(req.params.id);
+      const deleted = await storage.deleteMemorialRecord(id);
+      
+      if (!deleted) {
+        return res.status(404).json({ message: "Memorial record not found" });
+      }
+      
+      res.json({ message: "Memorial record deleted successfully" });
+    } catch (error) {
+      res.status(500).json({ message: "Server error" });
+    }
+  });
+
+  const httpServer = createServer(app);
+  return httpServer;
+}
