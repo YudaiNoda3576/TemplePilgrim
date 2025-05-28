@@ -27,8 +27,8 @@ export default function LoginForm() {
     login(data, {
       onError: (error: any) => {
         toast({
-          title: "Login Failed",
-          description: error.message || "Invalid credentials",
+          title: "ログインに失敗しました",
+          description: error.message || "認証情報が正しくありません",
           variant: "destructive",
         });
       },
