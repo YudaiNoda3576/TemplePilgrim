@@ -1,0 +1,52 @@
+Prompt:
+
+You are a professional Ruby on Rails engineer. Please build a temple management web application based on the following feature specifications.
+
+The application will be used by Buddhist temples to manage operations like temple visit records, parishioner information, and memorial records (kakocho). Authentication and multi-user (temple staff) support are required.
+
+Requirements:
+	•	Framework: Ruby on Rails 7+
+	•	DB: PostgreSQL
+	•	Authentication: Devise (or JWT if API-only)
+	•	Authorization: Pundit or CanCanCan
+	•	Use RESTful resources
+	•	Admins can invite other temple staff members
+	•	Scaffold only the models, controllers, and routes (views will be implemented later)
+	•	Add validations and associations appropriately
+
+Features:
+
+1. Login Functionality
+	•	Use Devise for user authentication
+	•	Only authenticated users can access protected resources
+
+2. Temple Staff Invitation
+	•	Admins can invite other users via email
+	•	Implement using Devise :invitable or custom token-based invitation
+	•	Roles: admin, staff (use enum or Rolify)
+
+3. Visit Management
+	•	Model: Visit
+	•	Attributes: parishioner_id, visited_at, visit_type, remarks, staff_id
+	•	CRUD: list, create, update, delete
+	•	Scopes for filtering by date, parishioner, type
+
+4. Parishioner Management
+	•	Model: Parishioner
+	•	Attributes: name, address, phone_number, region, notes
+	•	CRUD: list, create, update, delete
+
+5. Memorial Record (Kakocho) Management
+	•	Model: MemorialRecord
+	•	Attributes: parishioner_id, posthumous_name, secular_name, death_date, remarks
+	•	CRUD: list, create, update, delete
+
+Expectations:
+	•	Define all models and their migrations
+	•	Use meaningful relations (e.g. belongs_to :parishioner)
+	•	Add appropriate validations (e.g. presence, date format)
+	•	Generate controllers using respond_to (HTML/JSON)
+	•	Example routes.rb with resources blocks
+
+Please output the file structure, model definitions with associations/validations, sample controller actions, and routes configuration.
+Use English for code and comments.
