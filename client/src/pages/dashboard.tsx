@@ -21,8 +21,8 @@ export default function Dashboard() {
         <div className="px-6 py-4">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-2xl font-semibold text-gray-900">Dashboard</h2>
-              <p className="text-gray-600 mt-1">Welcome to Temple Management System</p>
+              <h2 className="text-2xl font-semibold text-gray-900">ダッシュボード</h2>
+              <p className="text-gray-600 mt-1">寺院管理システムへようこそ</p>
             </div>
             <div className="flex items-center space-x-4">
               {/* Quick Add Dropdown */}
@@ -31,12 +31,12 @@ export default function Dashboard() {
                   <DialogTrigger asChild>
                     <Button className="bg-temple-blue hover:bg-blue-700">
                       <Plus className="w-4 h-4 mr-2" />
-                      New Visit
+                      新規お参り記録
                     </Button>
                   </DialogTrigger>
                   <DialogContent className="max-w-2xl">
                     <DialogHeader>
-                      <DialogTitle>Record New Visit</DialogTitle>
+                      <DialogTitle>新規お参り記録</DialogTitle>
                     </DialogHeader>
                     <VisitForm
                       onSuccess={() => setVisitDialogOpen(false)}
@@ -49,12 +49,12 @@ export default function Dashboard() {
                   <DialogTrigger asChild>
                     <Button variant="outline">
                       <UserPlus className="w-4 h-4 mr-2" />
-                      New Parishioner
+                      新規檀家登録
                     </Button>
                   </DialogTrigger>
                   <DialogContent className="max-w-2xl">
                     <DialogHeader>
-                      <DialogTitle>Add New Parishioner</DialogTitle>
+                      <DialogTitle>新規檀家登録</DialogTitle>
                     </DialogHeader>
                     <ParishionerForm
                       onSuccess={() => setParishionerDialogOpen(false)}
@@ -83,9 +83,9 @@ export default function Dashboard() {
               <div className="p-2 bg-blue-100 rounded-lg">
                 <Calendar className="w-5 h-5 text-temple-blue" />
               </div>
-              <CardTitle className="ml-3 text-lg font-medium text-gray-900">Visit Management</CardTitle>
+              <CardTitle className="ml-3 text-lg font-medium text-gray-900">お参り管理</CardTitle>
             </div>
-            <p className="text-sm text-gray-600">Record and track temple visits, prayer services, and offerings.</p>
+            <p className="text-sm text-gray-600">寺院でのお参り、法要、お布施の記録と管理を行います。</p>
           </CardHeader>
           <CardContent>
             <div className="space-y-2">
@@ -93,17 +93,17 @@ export default function Dashboard() {
                 <DialogTrigger asChild>
                   <Button variant="ghost" className="w-full justify-start text-sm">
                     <Plus className="w-4 h-4 mr-2 text-gray-400" />
-                    New Visit Record
+                    新規お参り記録
                   </Button>
                 </DialogTrigger>
               </Dialog>
               <Button variant="ghost" className="w-full justify-start text-sm">
                 <History className="w-4 h-4 mr-2 text-gray-400" />
-                Visit History
+                お参り履歴
               </Button>
               <Button variant="ghost" className="w-full justify-start text-sm">
                 <BarChart3 className="w-4 h-4 mr-2 text-gray-400" />
-                Generate Report
+                レポート作成
               </Button>
             </div>
           </CardContent>
