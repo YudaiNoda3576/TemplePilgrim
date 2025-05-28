@@ -30,12 +30,12 @@ export function useAuth() {
       const res = await apiRequest("POST", "/api/auth/login", credentials);
       return res.json();
     },
-    onSuccess: async (data) => {
+    onSuccess: (data) => {
       localStorage.setItem("temple_auth_token", data.token);
       setToken(data.token);
+      // Clear all queries and refetch
+      queryClient.clear();
       queryClient.invalidateQueries({ queryKey: ["/api/auth/me"] });
-      // Force refetch user data immediately after login
-      await refetch();
     },
   });
 
