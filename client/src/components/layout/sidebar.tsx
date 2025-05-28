@@ -17,15 +17,15 @@ export default function Sidebar() {
   const { user, logout, isAdmin } = useAuth();
 
   const navigation = [
-    { name: "Dashboard", href: "/", icon: Home },
-    { name: "Visit Records", href: "/visits", icon: Calendar },
-    { name: "Parishioners", href: "/parishioners", icon: Users },
-    { name: "Memorial Records", href: "/memorial", icon: Book },
+    { name: "ダッシュボード", href: "/", icon: Home },
+    { name: "お参り記録", href: "/visits", icon: Calendar },
+    { name: "檀家管理", href: "/parishioners", icon: Users },
+    { name: "過去帳", href: "/memorial", icon: Book },
   ];
 
   const adminNavigation = [
-    { name: "Temple Staff", href: "/staff", icon: UserRoundCheck },
-    { name: "Settings", href: "/settings", icon: Settings },
+    { name: "寺務員管理", href: "/staff", icon: UserRoundCheck },
+    { name: "設定", href: "/settings", icon: Settings },
   ];
 
   const isActive = (href: string) => {
@@ -41,7 +41,7 @@ export default function Sidebar() {
           <div className="w-8 h-8 bg-temple-blue rounded-lg flex items-center justify-center">
             <Building className="w-4 h-4 text-white" />
           </div>
-          <h1 className="text-lg font-semibold text-gray-900">Temple Manager</h1>
+          <h1 className="text-lg font-semibold text-gray-900">寺院管理</h1>
         </div>
       </div>
 

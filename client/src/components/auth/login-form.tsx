@@ -43,19 +43,19 @@ export default function LoginForm() {
           <div className="w-16 h-16 bg-temple-blue rounded-full flex items-center justify-center mx-auto mb-4">
             <Building className="w-8 h-8 text-white" />
           </div>
-          <h1 className="text-2xl font-bold text-gray-900">Temple Management System</h1>
-          <p className="text-gray-600 mt-2">Please sign in to continue</p>
+          <h1 className="text-2xl font-bold text-gray-900">寺院管理システム</h1>
+          <p className="text-gray-600 mt-2">続行するにはサインインしてください</p>
         </div>
 
         {/* Login Form */}
         <Card>
           <CardHeader>
-            <CardTitle className="text-center">Sign In</CardTitle>
+            <CardTitle className="text-center">サインイン</CardTitle>
           </CardHeader>
           <CardContent>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
               <div>
-                <Label htmlFor="email">Email Address</Label>
+                <Label htmlFor="email">メールアドレス</Label>
                 <Input
                   id="email"
                   type="email"
@@ -71,13 +71,13 @@ export default function LoginForm() {
               </div>
 
               <div>
-                <Label htmlFor="password">Password</Label>
+                <Label htmlFor="password">パスワード</Label>
                 <div className="relative mt-1">
                   <Input
                     id="password"
                     type={showPassword ? "text" : "password"}
                     {...form.register("password")}
-                    placeholder="Enter your password"
+                    placeholder="パスワードを入力してください"
                   />
                   <Button
                     type="button"
@@ -111,14 +111,14 @@ export default function LoginForm() {
                 className="w-full bg-temple-blue hover:bg-blue-700"
                 disabled={isLoginPending}
               >
-                {isLoginPending ? "Signing In..." : "Sign In"}
+                {isLoginPending ? "サインイン中..." : "サインイン"}
               </Button>
             </form>
 
             {/* Default Credentials */}
             <div className="mt-6 pt-6 border-t border-gray-200 text-center">
               <p className="text-sm text-gray-600">
-                Default login: admin@temple.org / admin123
+                デフォルトログイン: admin@temple.org / admin123
               </p>
             </div>
           </CardContent>
