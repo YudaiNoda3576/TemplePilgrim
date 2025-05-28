@@ -43,6 +43,8 @@ export function useAuth() {
     localStorage.removeItem("temple_auth_token");
     setToken(null);
     queryClient.clear();
+    // Force a page reload to ensure clean state
+    window.location.reload();
   };
 
   const isAuthenticated = !!token && !!user && !isLoading;
