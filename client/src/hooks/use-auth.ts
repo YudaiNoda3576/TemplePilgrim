@@ -47,7 +47,7 @@ export function useAuth() {
     window.location.reload();
   };
 
-  const isAuthenticated = !!token && !!user && !isLoading;
+  const isAuthenticated = !!token && !!user;
   const isAdmin = (user as User)?.role === "admin";
 
 
