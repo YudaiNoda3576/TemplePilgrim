@@ -116,9 +116,9 @@ export default function Dashboard() {
               <div className="p-2 bg-green-100 rounded-lg">
                 <Users className="w-5 h-5 text-temple-green" />
               </div>
-              <CardTitle className="ml-3 text-lg font-medium text-gray-900">Parishioner Management</CardTitle>
+              <CardTitle className="ml-3 text-lg font-medium text-gray-900">檀家管理</CardTitle>
             </div>
-            <p className="text-sm text-gray-600">Manage contact information and relationships with temple members.</p>
+            <p className="text-sm text-gray-600">檀家の連絡先情報と寺院との関係を管理します。</p>
           </CardHeader>
           <CardContent>
             <div className="space-y-2">
@@ -126,17 +126,17 @@ export default function Dashboard() {
                 <DialogTrigger asChild>
                   <Button variant="ghost" className="w-full justify-start text-sm">
                     <UserPlus className="w-4 h-4 mr-2 text-gray-400" />
-                    Add New Parishioner
+                    新規檀家登録
                   </Button>
                 </DialogTrigger>
               </Dialog>
               <Button variant="ghost" className="w-full justify-start text-sm">
                 <Users className="w-4 h-4 mr-2 text-gray-400" />
-                Directory
+                檀家名簿
               </Button>
               <Button variant="ghost" className="w-full justify-start text-sm">
                 <Edit className="w-4 h-4 mr-2 text-gray-400" />
-                Update Contact Info
+                連絡先更新
               </Button>
             </div>
           </CardContent>
@@ -149,9 +149,9 @@ export default function Dashboard() {
               <div className="p-2 bg-purple-100 rounded-lg">
                 <Book className="w-5 h-5 text-temple-purple" />
               </div>
-              <CardTitle className="ml-3 text-lg font-medium text-gray-900">Memorial Records</CardTitle>
+              <CardTitle className="ml-3 text-lg font-medium text-gray-900">過去帳管理</CardTitle>
             </div>
-            <p className="text-sm text-gray-600">Maintain digital Kakocho with posthumous names and memorial information.</p>
+            <p className="text-sm text-gray-600">戒名と追善供養の情報を記録したデジタル過去帳を管理します。</p>
           </CardHeader>
           <CardContent>
             <div className="space-y-2">
@@ -159,12 +159,12 @@ export default function Dashboard() {
                 <DialogTrigger asChild>
                   <Button variant="ghost" className="w-full justify-start text-sm">
                     <Plus className="w-4 h-4 mr-2 text-gray-400" />
-                    New Memorial Entry
+                    新規過去帳登録
                   </Button>
                 </DialogTrigger>
                 <DialogContent className="max-w-2xl">
                   <DialogHeader>
-                    <DialogTitle>Add New Memorial Record</DialogTitle>
+                    <DialogTitle>新規過去帳登録</DialogTitle>
                   </DialogHeader>
                   <MemorialForm
                     onSuccess={() => setMemorialDialogOpen(false)}
@@ -174,11 +174,11 @@ export default function Dashboard() {
               </Dialog>
               <Button variant="ghost" className="w-full justify-start text-sm">
                 <Search className="w-4 h-4 mr-2 text-gray-400" />
-                Search Kakocho
+                過去帳検索
               </Button>
               <Button variant="ghost" className="w-full justify-start text-sm">
                 <CalendarDays className="w-4 h-4 mr-2 text-gray-400" />
-                Anniversary Calendar
+                年忌法要カレンダー
               </Button>
             </div>
           </CardContent>
