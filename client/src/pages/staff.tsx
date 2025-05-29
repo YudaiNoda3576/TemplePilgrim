@@ -223,7 +223,7 @@ export default function Staff() {
 
       <Card>
         <CardHeader>
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
             <CardTitle>寺務員一覧</CardTitle>
             <div className="relative">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
@@ -231,7 +231,7 @@ export default function Staff() {
                 placeholder="寺務員を検索..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10 w-80"
+                className="pl-10 w-full lg:w-80"
               />
             </div>
           </div>
@@ -266,22 +266,24 @@ export default function Staff() {
               )}
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>寺務員</TableHead>
-                    <TableHead>メールアドレス</TableHead>
-                    <TableHead>役職</TableHead>
-                    <TableHead>状態</TableHead>
-                    <TableHead>参加日</TableHead>
-                    <TableHead className="text-right">操作</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {filteredStaff.map((member) => (
-                    <TableRow key={member.id}>
-                      <TableCell>
+            <>
+              {/* Desktop Table */}
+              <div className="hidden lg:block overflow-x-auto">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>寺務員</TableHead>
+                      <TableHead>メールアドレス</TableHead>
+                      <TableHead>役職</TableHead>
+                      <TableHead>状態</TableHead>
+                      <TableHead>参加日</TableHead>
+                      <TableHead className="text-right">操作</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {filteredStaff.map((member) => (
+                      <TableRow key={member.id}>
+                        <TableCell>
                         <div className="flex items-center space-x-3">
                           <div className="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center">
                             <User className="w-5 h-5 text-temple-red" />

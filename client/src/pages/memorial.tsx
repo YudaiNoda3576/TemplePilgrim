@@ -114,17 +114,17 @@ export default function Memorial() {
 
       <Card>
         <CardHeader>
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-4">
+          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+            <div className="flex flex-col lg:flex-row lg:items-center lg:space-x-4 space-y-4 lg:space-y-0">
               <CardTitle>過去帳記録</CardTitle>
               <Tabs value={activeTab} onValueChange={setActiveTab}>
-                <TabsList>
-                  <TabsTrigger value="all" className="flex items-center">
-                    <Book className="w-4 h-4 mr-2" />
+                <TabsList className="grid w-full grid-cols-2">
+                  <TabsTrigger value="all" className="flex items-center text-xs lg:text-sm">
+                    <Book className="w-4 h-4 mr-1 lg:mr-2" />
                     全ての記録
                   </TabsTrigger>
-                  <TabsTrigger value="upcoming" className="flex items-center">
-                    <CalendarDays className="w-4 h-4 mr-2" />
+                  <TabsTrigger value="upcoming" className="flex items-center text-xs lg:text-sm">
+                    <CalendarDays className="w-4 h-4 mr-1 lg:mr-2" />
                     年忌法要予定
                   </TabsTrigger>
                 </TabsList>
@@ -136,7 +136,7 @@ export default function Memorial() {
                 placeholder="過去帳を検索..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10 w-80"
+                className="pl-10 w-full lg:w-80"
               />
             </div>
           </div>
@@ -174,23 +174,25 @@ export default function Memorial() {
               )}
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>戒名</TableHead>
-                    <TableHead>俗名</TableHead>
-                    <TableHead>檀家</TableHead>
-                    <TableHead>命日</TableHead>
-                    {activeTab === "upcoming" && <TableHead>年忌</TableHead>}
-                    <TableHead>備考</TableHead>
-                    <TableHead className="text-right">操作</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {filteredMemorials.map((memorial) => (
-                    <TableRow key={memorial.id}>
-                      <TableCell>
+            <>
+              {/* Desktop Table */}
+              <div className="hidden lg:block overflow-x-auto">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>戒名</TableHead>
+                      <TableHead>俗名</TableHead>
+                      <TableHead>檀家</TableHead>
+                      <TableHead>命日</TableHead>
+                      {activeTab === "upcoming" && <TableHead>年忌</TableHead>}
+                      <TableHead>備考</TableHead>
+                      <TableHead className="text-right">操作</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {filteredMemorials.map((memorial) => (
+                      <TableRow key={memorial.id}>
+                        <TableCell>
                         <div className="flex items-center space-x-3">
                           <div className="w-8 h-8 bg-purple-100 rounded-full flex items-center justify-center">
                             <Book className="w-4 h-4 text-temple-purple" />
@@ -263,6 +265,78 @@ export default function Memorial() {
                 </TableBody>
               </Table>
             </div>
+
+            {/* Mobile Card Layout */}
+            <div className="lg:hidden space-y-4">
+              {filteredMemorials.map((memorial) => (
+                <div key={memorial.id} className="border rounded-lg p-4 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center space-x-3">
+                      <div className="w-8 h-8 bg-purple-100 rounded-full flex items-center justify-center">
+                        <Book className="w-4 h-4 text-temple-purple" />
+                      </div>
+                      <div>
+                        <span className="font-medium text-gray-900">{memorial.posthumousName}</span>
+                        <div className="text-sm text-gray-500">({memorial.secularName})</div>
+                      </div>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <Button variant="ghost" size="sm" onClick={() => handleEdit(memorial)}>
+                        <Edit className="w-4 h-4" />
+                      </Button>
+                      <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                          <Button variant="ghost" size="sm" className="text-red-600 hover:text-red-700">
+                            <Trash2 className="w-4 h-4" />
+                          </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                          <AlertDialogHeader>
+                            <AlertDialogTitle>過去帳記録の削除</AlertDialogTitle>
+                            <AlertDialogDescription>
+                              {memorial.posthumousName}の記録を削除してもよろしいですか？この操作は元に戻すことができません。
+                            </AlertDialogDescription>
+                          </AlertDialogHeader>
+                          <AlertDialogFooter>
+                            <AlertDialogCancel>キャンセル</AlertDialogCancel>
+                            <AlertDialogAction
+                              onClick={() => deleteMemorialMutation.mutate(memorial.id)}
+                              className="bg-red-600 hover:bg-red-700"
+                            >
+                              削除
+                            </AlertDialogAction>
+                          </AlertDialogFooter>
+                        </AlertDialogContent>
+                      </AlertDialog>
+                    </div>
+                  </div>
+                  
+                  <div className="space-y-2 text-sm">
+                    <div className="flex items-center text-gray-600">
+                      <User className="w-4 h-4 mr-2" />
+                      <span>{memorial.parishioner.name}</span>
+                    </div>
+                    <div className="flex items-center text-gray-600">
+                      <Calendar className="w-4 h-4 mr-2" />
+                      <span>{format(new Date(memorial.deathDate), "yyyy年M月d日")}</span>
+                    </div>
+                    {activeTab === "upcoming" && (
+                      <div className="flex items-center">
+                        <span className="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-purple-100 text-purple-800">
+                          {getAnniversaryYear(memorial.deathDate)}年忌
+                        </span>
+                      </div>
+                    )}
+                    {memorial.deathCause && (
+                      <div className="text-gray-500">
+                        <span className="font-medium">備考:</span> {memorial.deathCause}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </>
           )}
         </CardContent>
       </Card>
