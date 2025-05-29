@@ -19,11 +19,11 @@ interface ParishionerFormProps {
 }
 
 const regions = [
-  { value: "central", label: "Central District" },
-  { value: "east", label: "East District" },
-  { value: "west", label: "West District" },
-  { value: "north", label: "North District" },
-  { value: "south", label: "South District" },
+  { value: "central", label: "中央地区" },
+  { value: "east", label: "東地区" },
+  { value: "west", label: "西地区" },
+  { value: "north", label: "北地区" },
+  { value: "south", label: "南地区" },
 ];
 
 export default function ParishionerForm({ 
@@ -56,8 +56,8 @@ export default function ParishionerForm({
     },
     onSuccess: () => {
       toast({
-        title: "Success",
-        description: `Parishioner ${isEdit ? "updated" : "created"} successfully`,
+        title: "成功",
+        description: `檀家を${isEdit ? "更新" : "登録"}しました`,
       });
       queryClient.invalidateQueries({ queryKey: ["/api/parishioners"] });
       queryClient.invalidateQueries({ queryKey: ["/api/dashboard/stats"] });
@@ -65,8 +65,8 @@ export default function ParishionerForm({
     },
     onError: (error: any) => {
       toast({
-        title: "Error",
-        description: error.message || `Failed to ${isEdit ? "update" : "create"} parishioner`,
+        title: "エラー",
+        description: error.message || `檀家の${isEdit ? "更新" : "登録"}に失敗しました`,
         variant: "destructive",
       });
     },
@@ -79,11 +79,11 @@ export default function ParishionerForm({
   return (
     <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
       <div>
-        <Label htmlFor="name">Full Name</Label>
+        <Label htmlFor="name">氏名</Label>
         <Input
           id="name"
           {...form.register("name")}
-          placeholder="Enter full name"
+          placeholder="氏名を入力してください"
           className="mt-1"
         />
         {form.formState.errors.name && (
@@ -94,11 +94,11 @@ export default function ParishionerForm({
       </div>
 
       <div>
-        <Label htmlFor="address">Address</Label>
+        <Label htmlFor="address">住所</Label>
         <Input
           id="address"
           {...form.register("address")}
-          placeholder="Enter address"
+          placeholder="住所を入力してください"
           className="mt-1"
         />
         {form.formState.errors.address && (
@@ -110,23 +110,23 @@ export default function ParishionerForm({
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label htmlFor="phoneNumber">Phone Number</Label>
+          <Label htmlFor="phoneNumber">電話番号</Label>
           <Input
             id="phoneNumber"
             {...form.register("phoneNumber")}
-            placeholder="Enter phone number"
+            placeholder="電話番号を入力してください"
             className="mt-1"
           />
         </div>
 
         <div>
-          <Label htmlFor="region">Region</Label>
+          <Label htmlFor="region">地域</Label>
           <Select
             value={form.watch("region") || ""}
             onValueChange={(value) => form.setValue("region", value)}
           >
             <SelectTrigger>
-              <SelectValue placeholder="Select Region" />
+              <SelectValue placeholder="地域を選択してください" />
             </SelectTrigger>
             <SelectContent>
               {regions.map((region) => (
@@ -140,11 +140,11 @@ export default function ParishionerForm({
       </div>
 
       <div>
-        <Label htmlFor="notes">Notes (Optional)</Label>
+        <Label htmlFor="notes">備考（任意）</Label>
         <Textarea
           id="notes"
           {...form.register("notes")}
-          placeholder="Additional notes about the parishioner..."
+          placeholder="檀家に関する追加情報をご記入ください..."
           className="mt-1"
           rows={4}
         />
@@ -153,7 +153,7 @@ export default function ParishionerForm({
       <div className="flex justify-end space-x-3 pt-4 border-t border-gray-200">
         {onCancel && (
           <Button type="button" variant="outline" onClick={onCancel}>
-            Cancel
+            キャンセル
           </Button>
         )}
         <Button
@@ -162,8 +162,8 @@ export default function ParishionerForm({
           disabled={createParishionerMutation.isPending}
         >
           {createParishionerMutation.isPending 
-            ? (isEdit ? "Updating..." : "Creating...")
-            : (isEdit ? "Update Parishioner" : "Create Parishioner")
+            ? (isEdit ? "更新中..." : "登録中...")
+            : (isEdit ? "檀家を更新" : "檀家を登録")
           }
         </Button>
       </div>

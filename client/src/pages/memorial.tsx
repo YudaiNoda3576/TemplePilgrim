@@ -83,8 +83,8 @@ export default function Memorial() {
         <div className="px-6 py-4">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-2xl font-semibold text-gray-900">Memorial Records (Kakocho)</h2>
-              <p className="text-gray-600 mt-1">Maintain digital records of posthumous names and memorial information</p>
+              <h2 className="text-2xl font-semibold text-gray-900">過去帳</h2>
+              <p className="text-gray-600 mt-1">戒名と追善供養の記録を管理</p>
             </div>
             <Dialog open={memorialDialogOpen} onOpenChange={setMemorialDialogOpen}>
               <DialogTrigger asChild>
