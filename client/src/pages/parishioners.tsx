@@ -30,16 +30,16 @@ export default function Parishioners() {
     },
     onSuccess: () => {
       toast({
-        title: "Success",
-        description: "Parishioner deleted successfully",
+        title: "削除完了",
+        description: "檀家を削除しました",
       });
       queryClient.invalidateQueries({ queryKey: ["/api/parishioners"] });
       queryClient.invalidateQueries({ queryKey: ["/api/dashboard/stats"] });
     },
     onError: (error: any) => {
       toast({
-        title: "Error",
-        description: error.message || "Failed to delete parishioner",
+        title: "エラー",
+        description: error.message || "檀家の削除に失敗しました",
         variant: "destructive",
       });
     },
@@ -93,7 +93,7 @@ export default function Parishioners() {
               <DialogContent className="max-w-2xl">
                 <DialogHeader>
                   <DialogTitle>
-                    {editingParishioner ? "Edit Parishioner" : "Add New Parishioner"}
+                    {editingParishioner ? "檀家情報を編集" : "新規檀家を追加"}
                   </DialogTitle>
                 </DialogHeader>
                 <ParishionerForm
@@ -112,11 +112,11 @@ export default function Parishioners() {
       <Card>
         <CardHeader>
           <div className="flex items-center justify-between">
-            <CardTitle>All Parishioners</CardTitle>
+            <CardTitle>全ての檀家</CardTitle>
             <div className="relative">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
               <Input
-                placeholder="Search parishioners..."
+                placeholder="檀家を検索..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="pl-10 w-80"
@@ -137,17 +137,17 @@ export default function Parishioners() {
             <div className="text-center py-12">
               <Users className="w-12 h-12 mx-auto text-gray-300 mb-4" />
               <h3 className="text-lg font-medium text-gray-900 mb-2">
-                {searchQuery ? "No parishioners found" : "No parishioners yet"}
+                {searchQuery ? "檀家が見つかりません" : "檀家がまだ登録されていません"}
               </h3>
               <p className="text-gray-500 mb-4">
-                {searchQuery ? "Try adjusting your search terms" : "Start by adding your first parishioner"}
+                {searchQuery ? "検索条件を変更してお試しください" : "最初の檀家を追加してください"}
               </p>
               {!searchQuery && (
                 <Dialog open={parishionerDialogOpen} onOpenChange={setParishionerDialogOpen}>
                   <DialogTrigger asChild>
                     <Button className="bg-temple-green hover:bg-green-700">
                       <Plus className="w-4 h-4 mr-2" />
-                      Add First Parishioner
+                      最初の檀家を追加
                     </Button>
                   </DialogTrigger>
                 </Dialog>
@@ -158,11 +158,11 @@ export default function Parishioners() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Name</TableHead>
-                    <TableHead>Contact</TableHead>
-                    <TableHead>Region</TableHead>
-                    <TableHead>Notes</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
+                    <TableHead>氏名</TableHead>
+                    <TableHead>連絡先</TableHead>
+                    <TableHead>地域</TableHead>
+                    <TableHead>備考</TableHead>
+                    <TableHead className="text-right">操作</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -197,7 +197,7 @@ export default function Parishioners() {
                       <TableCell>
                         {parishioner.region && (
                           <Badge className={getRegionColor(parishioner.region)}>
-                            {parishioner.region.replace(/^\w/, c => c.toUpperCase())} District
+                            {parishioner.region.replace(/^\w/, c => c.toUpperCase())}地区
                           </Badge>
                         )}
                       </TableCell>
@@ -223,18 +223,18 @@ export default function Parishioners() {
                             </AlertDialogTrigger>
                             <AlertDialogContent>
                               <AlertDialogHeader>
-                                <AlertDialogTitle>Delete Parishioner</AlertDialogTitle>
+                                <AlertDialogTitle>檀家の削除</AlertDialogTitle>
                                 <AlertDialogDescription>
-                                  Are you sure you want to delete {parishioner.name}? This action cannot be undone and will also remove all associated visit and memorial records.
+                                  {parishioner.name}さんを削除してもよろしいですか？この操作は元に戻すことができず、関連するお参り記録と過去帳の記録も削除されます。
                                 </AlertDialogDescription>
                               </AlertDialogHeader>
                               <AlertDialogFooter>
-                                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                <AlertDialogCancel>キャンセル</AlertDialogCancel>
                                 <AlertDialogAction
                                   onClick={() => deleteParishionerMutation.mutate(parishioner.id)}
                                   className="bg-red-600 hover:bg-red-700"
                                 >
-                                  Delete
+                                  削除
                                 </AlertDialogAction>
                               </AlertDialogFooter>
                             </AlertDialogContent>
