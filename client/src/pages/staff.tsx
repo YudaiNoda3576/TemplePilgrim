@@ -125,23 +125,23 @@ export default function Staff() {
   };
 
   return (
-    <div className="p-6">
+    <div className="p-3 lg:p-6">
       {/* Header */}
-      <header className="bg-white shadow-sm border-b border-gray-200 -m-6 mb-6">
-        <div className="px-6 py-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="text-2xl font-semibold text-gray-900">寺務員管理</h2>
-              <p className="text-gray-600 mt-1">寺務員とアクセス権限を管理</p>
+      <header className="bg-white shadow-sm border-b border-gray-200 -m-3 lg:-m-6 mb-6">
+        <div className="px-3 lg:px-6 py-4">
+          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between">
+            <div className="mb-4 lg:mb-0">
+              <h2 className="text-xl lg:text-2xl font-semibold text-gray-900">寺務員管理</h2>
+              <p className="text-gray-600 mt-1 text-sm lg:text-base">寺務員とアクセス権限を管理</p>
             </div>
             <Dialog open={inviteDialogOpen} onOpenChange={setInviteDialogOpen}>
               <DialogTrigger asChild>
-                <Button className="bg-temple-red hover:bg-red-700">
+                <Button className="bg-temple-red hover:bg-red-700 text-sm">
                   <Plus className="w-4 h-4 mr-2" />
                   寺務員を招待
                 </Button>
               </DialogTrigger>
-              <DialogContent className="max-w-md">
+              <DialogContent className="max-w-[95vw] lg:max-w-md">
                 <DialogHeader>
                   <DialogTitle>寺務員を招待</DialogTitle>
                 </DialogHeader>

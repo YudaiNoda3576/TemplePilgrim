@@ -15,26 +15,27 @@ export default function Dashboard() {
   const [memorialDialogOpen, setMemorialDialogOpen] = useState(false);
 
   return (
-    <div className="p-6">
+    <div className="p-3 lg:p-6">
       {/* Header */}
-      <header className="bg-white shadow-sm border-b border-gray-200 -m-6 mb-6">
-        <div className="px-6 py-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="text-2xl font-semibold text-gray-900">ダッシュボード</h2>
-              <p className="text-gray-600 mt-1">寺院管理システムへようこそ</p>
+      <header className="bg-white shadow-sm border-b border-gray-200 -m-3 lg:-m-6 mb-6">
+        <div className="px-3 lg:px-6 py-4">
+          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between">
+            <div className="mb-4 lg:mb-0">
+              <h2 className="text-xl lg:text-2xl font-semibold text-gray-900">ダッシュボード</h2>
+              <p className="text-gray-600 mt-1 text-sm lg:text-base">寺院管理システムへようこそ</p>
             </div>
-            <div className="flex items-center space-x-4">
+            <div className="flex items-center space-x-2 lg:space-x-4">
               {/* Quick Add Dropdown */}
-              <div className="flex space-x-2">
+              <div className="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-2 w-full sm:w-auto">
                 <Dialog open={visitDialogOpen} onOpenChange={setVisitDialogOpen}>
                   <DialogTrigger asChild>
-                    <Button className="bg-temple-blue hover:bg-blue-700">
-                      <Plus className="w-4 h-4 mr-2" />
-                      新規お参り記録
+                    <Button className="bg-temple-blue hover:bg-blue-700 text-xs lg:text-sm">
+                      <Plus className="w-4 h-4 mr-1 lg:mr-2" />
+                      <span className="hidden sm:inline">新規お参り記録</span>
+                      <span className="sm:hidden">お参り</span>
                     </Button>
                   </DialogTrigger>
-                  <DialogContent className="max-w-2xl">
+                  <DialogContent className="max-w-[95vw] lg:max-w-2xl">
                     <DialogHeader>
                       <DialogTitle>新規お参り記録</DialogTitle>
                     </DialogHeader>
@@ -47,12 +48,13 @@ export default function Dashboard() {
 
                 <Dialog open={parishionerDialogOpen} onOpenChange={setParishionerDialogOpen}>
                   <DialogTrigger asChild>
-                    <Button variant="outline">
-                      <UserPlus className="w-4 h-4 mr-2" />
-                      新規檀家登録
+                    <Button variant="outline" className="text-xs lg:text-sm">
+                      <UserPlus className="w-4 h-4 mr-1 lg:mr-2" />
+                      <span className="hidden sm:inline">新規檀家登録</span>
+                      <span className="sm:hidden">檀家</span>
                     </Button>
                   </DialogTrigger>
-                  <DialogContent className="max-w-2xl">
+                  <DialogContent className="max-w-[95vw] lg:max-w-2xl">
                     <DialogHeader>
                       <DialogTitle>新規檀家登録</DialogTitle>
                     </DialogHeader>
@@ -75,7 +77,7 @@ export default function Dashboard() {
       <RecentActivity />
 
       {/* Management Sections */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-6">
         {/* Visit Management */}
         <Card>
           <CardHeader>

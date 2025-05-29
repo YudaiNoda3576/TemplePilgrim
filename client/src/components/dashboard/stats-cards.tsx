@@ -51,15 +51,15 @@ export default function StatsCards() {
 
   if (isLoading) {
     return (
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-6 mb-6 lg:mb-8">
         {[...Array(4)].map((_, i) => (
           <Card key={i} className="animate-pulse">
-            <CardContent className="p-6">
-              <div className="flex items-center">
-                <div className="p-3 rounded-lg bg-gray-200 w-12 h-12"></div>
-                <div className="ml-4 flex-1">
-                  <div className="h-4 bg-gray-200 rounded mb-2"></div>
-                  <div className="h-8 bg-gray-200 rounded"></div>
+            <CardContent className="p-3 lg:p-6">
+              <div className="flex flex-col lg:flex-row lg:items-center">
+                <div className="p-2 lg:p-3 rounded-lg bg-gray-200 w-8 h-8 lg:w-12 lg:h-12 mb-2 lg:mb-0"></div>
+                <div className="lg:ml-4 flex-1">
+                  <div className="h-3 lg:h-4 bg-gray-200 rounded mb-1 lg:mb-2"></div>
+                  <div className="h-6 lg:h-8 bg-gray-200 rounded"></div>
                 </div>
               </div>
             </CardContent>
@@ -70,19 +70,19 @@ export default function StatsCards() {
   }
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-6 mb-6 lg:mb-8">
       {cards.map((card) => {
         const Icon = card.icon;
         return (
           <Card key={card.title} className="border border-gray-200">
-            <CardContent className="p-6">
-              <div className="flex items-center">
-                <div className={`p-3 rounded-lg ${card.bgColor}`}>
-                  <Icon className={`text-xl ${card.textColor}`} />
+            <CardContent className="p-3 lg:p-6">
+              <div className="flex flex-col lg:flex-row lg:items-center">
+                <div className={`p-2 lg:p-3 rounded-lg ${card.bgColor} mb-2 lg:mb-0`}>
+                  <Icon className={`w-4 h-4 lg:w-5 lg:h-5 ${card.textColor}`} />
                 </div>
-                <div className="ml-4">
-                  <p className="text-sm font-medium text-gray-600">{card.title}</p>
-                  <p className="text-2xl font-semibold text-gray-900">{card.value}</p>
+                <div className="lg:ml-4">
+                  <p className="text-xs lg:text-sm font-medium text-gray-600">{card.title}</p>
+                  <p className="text-lg lg:text-2xl font-semibold text-gray-900">{card.value}</p>
                 </div>
               </div>
             </CardContent>
