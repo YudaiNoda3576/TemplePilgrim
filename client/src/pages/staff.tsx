@@ -38,8 +38,8 @@ export default function Staff() {
     },
     onSuccess: (data) => {
       toast({
-        title: "Invitation Sent",
-        description: `Invitation sent to ${inviteForm.getValues().email}. Temporary credentials provided.`,
+        title: "招待を送信しました",
+        description: `${inviteForm.getValues().email}に招待を送信しました。一時的な認証情報が提供されました。`,
       });
       queryClient.invalidateQueries({ queryKey: ["/api/staff"] });
       setInviteDialogOpen(false);
@@ -47,15 +47,15 @@ export default function Staff() {
       
       // In a real application, this would be sent via email
       toast({
-        title: "Temporary Credentials",
-        description: `Token: ${data.inviteToken}, Password: ${data.tempPassword}`,
+        title: "一時的な認証情報",
+        description: `トークン: ${data.inviteToken}, パスワード: ${data.tempPassword}`,
         duration: 10000,
       });
     },
     onError: (error: any) => {
       toast({
-        title: "Error",
-        description: error.message || "Failed to send invitation",
+        title: "エラー",
+        description: error.message || "招待の送信に失敗しました",
         variant: "destructive",
       });
     },
@@ -67,15 +67,15 @@ export default function Staff() {
     },
     onSuccess: () => {
       toast({
-        title: "Success",
-        description: "Staff member removed successfully",
+        title: "成功",
+        description: "寺務員を削除しました",
       });
       queryClient.invalidateQueries({ queryKey: ["/api/staff"] });
     },
     onError: (error: any) => {
       toast({
-        title: "Error",
-        description: error.message || "Failed to remove staff member",
+        title: "エラー",
+        description: error.message || "寺務員の削除に失敗しました",
         variant: "destructive",
       });
     },
@@ -95,8 +95,8 @@ export default function Staff() {
       <div className="p-6">
         <div className="text-center py-12">
           <Shield className="w-12 h-12 mx-auto text-gray-300 mb-4" />
-          <h3 className="text-lg font-medium text-gray-900 mb-2">Access Denied</h3>
-          <p className="text-gray-500">You need administrator privileges to access staff management.</p>
+          <h3 className="text-lg font-medium text-gray-900 mb-2">アクセス拒否</h3>
+          <p className="text-gray-500">寺務員管理にアクセスするには管理者権限が必要です。</p>
         </div>
       </div>
     );
@@ -259,7 +259,7 @@ export default function Staff() {
                   <DialogTrigger asChild>
                     <Button className="bg-temple-red hover:bg-red-700">
                       <Plus className="w-4 h-4 mr-2" />
-                      Invite First Staff Member
+                      最初の寺務員を招待
                     </Button>
                   </DialogTrigger>
                 </Dialog>
@@ -270,12 +270,12 @@ export default function Staff() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Staff Member</TableHead>
-                    <TableHead>Email</TableHead>
-                    <TableHead>Role</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Joined</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
+                    <TableHead>寺務員</TableHead>
+                    <TableHead>メールアドレス</TableHead>
+                    <TableHead>役職</TableHead>
+                    <TableHead>状態</TableHead>
+                    <TableHead>参加日</TableHead>
+                    <TableHead className="text-right">操作</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -302,19 +302,19 @@ export default function Staff() {
                           {member.role === "admin" ? (
                             <>
                               <Shield className="w-3 h-3 mr-1" />
-                              Administrator
+                              管理者
                             </>
                           ) : (
                             <>
                               <UserRoundCheck className="w-3 h-3 mr-1" />
-                              Staff
+                              寺務員
                             </>
                           )}
                         </Badge>
                       </TableCell>
                       <TableCell>
                         <Badge className={getStatusBadge(member.isActive)}>
-                          {member.isActive ? "Active" : "Pending"}
+                          {member.isActive ? "有効" : "保留中"}
                         </Badge>
                       </TableCell>
                       <TableCell>
@@ -335,18 +335,18 @@ export default function Staff() {
                             </AlertDialogTrigger>
                             <AlertDialogContent>
                               <AlertDialogHeader>
-                                <AlertDialogTitle>Remove Staff Member</AlertDialogTitle>
+                                <AlertDialogTitle>寺務員を削除</AlertDialogTitle>
                                 <AlertDialogDescription>
-                                  Are you sure you want to remove {member.name} from the temple staff? This will revoke their access to the system immediately.
+                                  {member.name}さんを寺務員から削除してもよろしいですか？システムへのアクセス権限は即座に取り消されます。
                                 </AlertDialogDescription>
                               </AlertDialogHeader>
                               <AlertDialogFooter>
-                                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                <AlertDialogCancel>キャンセル</AlertDialogCancel>
                                 <AlertDialogAction
                                   onClick={() => deleteStaffMutation.mutate(member.id)}
                                   className="bg-red-600 hover:bg-red-700"
                                 >
-                                  Remove
+                                  削除
                                 </AlertDialogAction>
                               </AlertDialogFooter>
                             </AlertDialogContent>
