@@ -69,7 +69,7 @@ export default function EventForm({
       isAllDay: initialData?.isAllDay || false,
       recurrence: initialData?.recurrence || "none",
       color: initialData?.color || "#3b82f6",
-      createdBy: user?.id || 1,
+      createdBy: (user as any)?.id || 1,
     },
   });
 
@@ -78,24 +78,7 @@ export default function EventForm({
       const url = isEdit && eventId ? `/api/events/${eventId}` : '/api/events';
       const method = isEdit ? 'PUT' : 'POST';
       
-      const token = localStorage.getItem('token');
-      
-      const response = await fetch(url, {
-        method,
-        body: JSON.stringify(data),
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`,
-        },
-        credentials: 'include',
-      });
-      
-      if (!response.ok) {
-        const errorText = await response.text();
-        console.error('API Error:', response.status, errorText);
-        throw new Error(`Failed to save event: ${response.status}`);
-      }
-      
+      const response = await apiRequest(method, url, data);
       return response.json();
     },
     onSuccess: () => {
