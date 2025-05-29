@@ -50,7 +50,7 @@ export default function EventForm({
   const queryClient = useQueryClient();
 
   // 檀家一覧を取得
-  const { data: parishioners = [] } = useQuery({
+  const { data: parishioners = [] } = useQuery<Parishioner[]>({
     queryKey: ['/api/parishioners'],
   });
 
@@ -74,13 +74,20 @@ export default function EventForm({
     mutationFn: async (data: InsertEvent) => {
       const url = isEdit && eventId ? `/api/events/${eventId}` : '/api/events';
       const method = isEdit ? 'PUT' : 'POST';
-      return apiRequest(url, {
+      
+      const response = await fetch(url, {
         method,
         body: JSON.stringify(data),
         headers: {
           'Content-Type': 'application/json',
         },
       });
+      
+      if (!response.ok) {
+        throw new Error('Failed to save event');
+      }
+      
+      return response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/events'] });
@@ -191,7 +198,7 @@ export default function EventForm({
         <div>
           <Label htmlFor="color">色</Label>
           <Select
-            value={form.watch("color")}
+            value={form.watch("color") || "#3b82f6"}
             onValueChange={(value) => form.setValue("color", value)}
           >
             <SelectTrigger className="mt-1">
@@ -292,14 +299,14 @@ export default function EventForm({
       <div>
         <Label htmlFor="parishionerId">関連檀家</Label>
         <Select
-          value={form.watch("parishionerId")?.toString() || ""}
-          onValueChange={(value) => form.setValue("parishionerId", value ? parseInt(value) : undefined)}
+          value={form.watch("parishionerId")?.toString() || "0"}
+          onValueChange={(value) => form.setValue("parishionerId", value && value !== "0" ? parseInt(value) : undefined)}
         >
           <SelectTrigger className="mt-1">
             <SelectValue placeholder="檀家を選択（任意）" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="">なし</SelectItem>
+            <SelectItem value="0">なし</SelectItem>
             {parishioners.map((parishioner: Parishioner) => (
               <SelectItem key={parishioner.id} value={parishioner.id.toString()}>
                 {parishioner.name}
@@ -312,7 +319,7 @@ export default function EventForm({
       <div>
         <Label htmlFor="recurrence">繰り返し</Label>
         <Select
-          value={form.watch("recurrence")}
+          value={form.watch("recurrence") || "none"}
           onValueChange={(value) => form.setValue("recurrence", value)}
         >
           <SelectTrigger className="mt-1">
