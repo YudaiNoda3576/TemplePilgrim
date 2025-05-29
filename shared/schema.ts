@@ -44,6 +44,23 @@ export const memorialRecords = pgTable("memorial_records", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+export const events = pgTable("events", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull(),
+  description: text("description"),
+  startTime: timestamp("start_time").notNull(),
+  endTime: timestamp("end_time").notNull(),
+  location: text("location"),
+  eventType: text("event_type").notNull(), // 'ceremony', 'meeting', 'memorial', 'maintenance', 'other'
+  parishionerId: integer("parishioner_id").references(() => parishioners.id),
+  createdBy: integer("created_by").references(() => users.id).notNull(),
+  isAllDay: boolean("is_all_day").default(false).notNull(),
+  recurrence: text("recurrence"), // 'daily', 'weekly', 'monthly', 'yearly', null
+  color: text("color").default("#3b82f6"), // hex color for calendar display
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
 // Insert schemas
 export const insertUserSchema = createInsertSchema(users).omit({
   id: true,
@@ -63,6 +80,12 @@ export const insertVisitSchema = createInsertSchema(visits).omit({
 export const insertMemorialRecordSchema = createInsertSchema(memorialRecords).omit({
   id: true,
   createdAt: true,
+});
+
+export const insertEventSchema = createInsertSchema(events).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
 });
 
 // Login schema
@@ -87,6 +110,8 @@ export type Visit = typeof visits.$inferSelect;
 export type InsertVisit = z.infer<typeof insertVisitSchema>;
 export type MemorialRecord = typeof memorialRecords.$inferSelect;
 export type InsertMemorialRecord = z.infer<typeof insertMemorialRecordSchema>;
+export type Event = typeof events.$inferSelect;
+export type InsertEvent = z.infer<typeof insertEventSchema>;
 export type LoginRequest = z.infer<typeof loginSchema>;
 export type InviteStaffRequest = z.infer<typeof inviteStaffSchema>;
 
@@ -98,4 +123,9 @@ export type VisitWithRelations = Visit & {
 
 export type MemorialRecordWithParishioner = MemorialRecord & {
   parishioner: Parishioner;
+};
+
+export type EventWithRelations = Event & {
+  parishioner?: Parishioner;
+  createdByUser: User;
 };

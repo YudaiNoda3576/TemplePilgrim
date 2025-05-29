@@ -1,10 +1,11 @@
 import bcrypt from "bcrypt";
 import { 
-  users, parishioners, visits, memorialRecords,
+  users, parishioners, visits, memorialRecords, events,
   type User, type InsertUser, 
   type Parishioner, type InsertParishioner,
   type Visit, type InsertVisit, type VisitWithRelations,
-  type MemorialRecord, type InsertMemorialRecord, type MemorialRecordWithParishioner
+  type MemorialRecord, type InsertMemorialRecord, type MemorialRecordWithParishioner,
+  type Event, type InsertEvent, type EventWithRelations
 } from "@shared/schema";
 
 export interface IStorage {
@@ -42,6 +43,16 @@ export interface IStorage {
   updateMemorialRecord(id: number, updates: Partial<InsertMemorialRecord>): Promise<MemorialRecord | undefined>;
   deleteMemorialRecord(id: number): Promise<boolean>;
   getUpcomingMemorialDates(): Promise<MemorialRecordWithParishioner[]>;
+  
+  // Event methods
+  getEvent(id: number): Promise<Event | undefined>;
+  getAllEvents(): Promise<EventWithRelations[]>;
+  getEventsByDateRange(startDate: Date, endDate: Date): Promise<EventWithRelations[]>;
+  getEventsByMonth(year: number, month: number): Promise<EventWithRelations[]>;
+  createEvent(event: InsertEvent): Promise<Event>;
+  updateEvent(id: number, updates: Partial<InsertEvent>): Promise<Event | undefined>;
+  deleteEvent(id: number): Promise<boolean>;
+  getUpcomingEvents(limit?: number): Promise<EventWithRelations[]>;
 }
 
 export class MemStorage implements IStorage {
@@ -49,10 +60,12 @@ export class MemStorage implements IStorage {
   private parishioners: Map<number, Parishioner>;
   private visits: Map<number, Visit>;
   private memorialRecords: Map<number, MemorialRecord>;
+  private events: Map<number, Event>;
   private currentUserId: number = 1;
   private currentParishionerId: number = 1;
   private currentVisitId: number = 1;
   private currentMemorialId: number = 1;
+  private currentEventId: number = 1;
 
   constructor() {
     this.users = new Map();
