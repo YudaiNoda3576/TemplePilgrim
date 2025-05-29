@@ -131,27 +131,27 @@ export default function Staff() {
         <div className="px-6 py-4">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-2xl font-semibold text-gray-900">Temple Staff</h2>
-              <p className="text-gray-600 mt-1">Manage temple staff members and access permissions</p>
+              <h2 className="text-2xl font-semibold text-gray-900">寺務員管理</h2>
+              <p className="text-gray-600 mt-1">寺務員とアクセス権限を管理</p>
             </div>
             <Dialog open={inviteDialogOpen} onOpenChange={setInviteDialogOpen}>
               <DialogTrigger asChild>
                 <Button className="bg-temple-red hover:bg-red-700">
                   <Plus className="w-4 h-4 mr-2" />
-                  Invite Staff Member
+                  寺務員を招待
                 </Button>
               </DialogTrigger>
               <DialogContent className="max-w-md">
                 <DialogHeader>
-                  <DialogTitle>Invite Temple Staff</DialogTitle>
+                  <DialogTitle>寺務員を招待</DialogTitle>
                 </DialogHeader>
                 <form onSubmit={inviteForm.handleSubmit(onSubmitInvitation)} className="space-y-6">
                   <div>
-                    <Label htmlFor="name">Full Name</Label>
+                    <Label htmlFor="name">氏名</Label>
                     <Input
                       id="name"
                       {...inviteForm.register("name")}
-                      placeholder="Enter staff member's name"
+                      placeholder="寺務員の氏名を入力してください"
                       className="mt-1"
                     />
                     {inviteForm.formState.errors.name && (
@@ -162,7 +162,7 @@ export default function Staff() {
                   </div>
 
                   <div>
-                    <Label htmlFor="email">Email Address</Label>
+                    <Label htmlFor="email">メールアドレス</Label>
                     <Input
                       id="email"
                       type="email"
@@ -178,17 +178,17 @@ export default function Staff() {
                   </div>
 
                   <div>
-                    <Label htmlFor="role">Role</Label>
+                    <Label htmlFor="role">役職</Label>
                     <Select
                       value={inviteForm.watch("role")}
                       onValueChange={(value) => inviteForm.setValue("role", value as "admin" | "staff")}
                     >
                       <SelectTrigger className="mt-1">
-                        <SelectValue placeholder="Select Role" />
+                        <SelectValue placeholder="役職を選択してください" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="staff">Temple Staff</SelectItem>
-                        <SelectItem value="admin">Administrator</SelectItem>
+                        <SelectItem value="staff">寺務員</SelectItem>
+                        <SelectItem value="admin">管理者</SelectItem>
                       </SelectContent>
                     </Select>
                     {inviteForm.formState.errors.role && (
@@ -204,14 +204,14 @@ export default function Staff() {
                       variant="outline" 
                       onClick={() => setInviteDialogOpen(false)}
                     >
-                      Cancel
+                      キャンセル
                     </Button>
                     <Button
                       type="submit"
                       className="bg-temple-red hover:bg-red-700"
                       disabled={inviteStaffMutation.isPending}
                     >
-                      {inviteStaffMutation.isPending ? "Sending..." : "Send Invitation"}
+                      {inviteStaffMutation.isPending ? "送信中..." : "招待を送信"}
                     </Button>
                   </div>
                 </form>
@@ -224,11 +224,11 @@ export default function Staff() {
       <Card>
         <CardHeader>
           <div className="flex items-center justify-between">
-            <CardTitle>Staff Members</CardTitle>
+            <CardTitle>寺務員一覧</CardTitle>
             <div className="relative">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
               <Input
-                placeholder="Search staff..."
+                placeholder="寺務員を検索..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="pl-10 w-80"
@@ -249,10 +249,10 @@ export default function Staff() {
             <div className="text-center py-12">
               <UserRoundCheck className="w-12 h-12 mx-auto text-gray-300 mb-4" />
               <h3 className="text-lg font-medium text-gray-900 mb-2">
-                {searchQuery ? "No staff members found" : "No staff members yet"}
+                {searchQuery ? "寺務員が見つかりません" : "寺務員がまだ登録されていません"}
               </h3>
               <p className="text-gray-500 mb-4">
-                {searchQuery ? "Try adjusting your search terms" : "Start by inviting your first staff member"}
+                {searchQuery ? "検索条件を調整してください" : "最初の寺務員を招待してください"}
               </p>
               {!searchQuery && (
                 <Dialog open={inviteDialogOpen} onOpenChange={setInviteDialogOpen}>
