@@ -10,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Checkbox } from "@/components/ui/checkbox";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/hooks/use-auth";
 import { insertEventSchema, type InsertEvent, type EventWithRelations, type Parishioner } from "@shared/schema";
 import { CalendarIcon, Clock, MapPin, Users, Building2, Heart, Wrench, Sparkles } from "lucide-react";
 
@@ -47,6 +48,7 @@ export default function EventForm({
 }: EventFormProps) {
   const [isAllDay, setIsAllDay] = useState(initialData?.isAllDay || false);
   const { toast } = useToast();
+  const { user } = useAuth();
   const queryClient = useQueryClient();
 
   // 檀家一覧を取得
@@ -67,6 +69,7 @@ export default function EventForm({
       isAllDay: initialData?.isAllDay || false,
       recurrence: initialData?.recurrence || "none",
       color: initialData?.color || "#3b82f6",
+      createdBy: user?.id || 1,
     },
   });
 
