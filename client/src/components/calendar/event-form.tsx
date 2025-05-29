@@ -33,14 +33,12 @@ const eventColors = [
   { value: "#3b82f6", label: "青" },
   { value: "#ef4444", label: "赤" },
   { value: "#10b981", label: "緑" },
-  { value: "#f59e0b", label: "オレンジ" },
   { value: "#8b5cf6", label: "紫" },
-  { value: "#06b6d4", label: "シアン" },
   { value: "#84cc16", label: "ライム" },
   { value: "#f97316", label: "オレンジ" },
 ];
 
-function EventForm({ 
+export default function EventForm({ 
   onSuccess, 
   onCancel, 
   initialData, 
@@ -51,9 +49,9 @@ function EventForm({
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  // 檀家リストを取得
-  const { data: parishioners = [] } = useQuery<Parishioner[]>({
-    queryKey: ["/api/parishioners"],
+  // 檀家一覧を取得
+  const { data: parishioners = [] } = useQuery({
+    queryKey: ['/api/parishioners'],
   });
 
   const form = useForm<InsertEvent>({
@@ -65,32 +63,37 @@ function EventForm({
       endTime: initialData?.endTime || new Date(Date.now() + 60 * 60 * 1000), // 1時間後
       location: initialData?.location || "",
       eventType: initialData?.eventType || "other",
-      parishionerId: initialData?.parishionerId || null,
+      parishionerId: initialData?.parishionerId || undefined,
       isAllDay: initialData?.isAllDay || false,
-      recurrence: initialData?.recurrence || null,
+      recurrence: initialData?.recurrence || "none",
       color: initialData?.color || "#3b82f6",
-      createdBy: 1, // これは実際の認証ユーザーIDに置き換える必要があります
     },
   });
 
-  const createEventMutation = useMutation({
+  const mutation = useMutation({
     mutationFn: async (data: InsertEvent) => {
-      const url = isEdit ? `/api/events/${eventId}` : "/api/events";
-      const method = isEdit ? "PUT" : "POST";
-      return await apiRequest(method, url, data);
+      const url = isEdit && eventId ? `/api/events/${eventId}` : '/api/events';
+      const method = isEdit ? 'PUT' : 'POST';
+      return apiRequest(url, {
+        method,
+        body: JSON.stringify(data),
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
     },
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/events'] });
       toast({
-        title: isEdit ? "更新完了" : "作成完了",
-        description: isEdit ? "予定を更新しました" : "新しい予定を作成しました",
+        title: "成功",
+        description: `予定が正常に${isEdit ? '更新' : '作成'}されました。`,
       });
-      queryClient.invalidateQueries({ queryKey: ["/api/events"] });
       onSuccess?.();
     },
-    onError: (error: any) => {
+    onError: (error) => {
       toast({
         title: "エラー",
-        description: error.message || "予定の保存に失敗しました",
+        description: `予定の${isEdit ? '更新' : '作成'}に失敗しました。`,
         variant: "destructive",
       });
     },
@@ -113,8 +116,8 @@ function EventForm({
       data.startTime = startDate;
       data.endTime = endDate;
     }
-    
-    createEventMutation.mutate(data);
+
+    mutation.mutate(data);
   };
 
   const formatDateTimeLocal = (date: Date) => {
@@ -134,134 +137,170 @@ function EventForm({
   };
 
   return (
-    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-      {/* タイトル */}
+    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
       <div>
         <Label htmlFor="title">タイトル *</Label>
         <Input
           id="title"
           {...form.register("title")}
-          placeholder="予定のタイトルを入力"
           className="mt-1"
+          placeholder="予定のタイトルを入力"
         />
         {form.formState.errors.title && (
           <p className="text-sm text-red-600 mt-1">{form.formState.errors.title.message}</p>
         )}
       </div>
 
-      {/* 説明 */}
       <div>
         <Label htmlFor="description">説明</Label>
         <Textarea
           id="description"
           {...form.register("description")}
-          placeholder="予定の詳細を入力"
-          rows={3}
           className="mt-1"
+          placeholder="予定の詳細説明"
+          rows={3}
         />
       </div>
 
-      {/* イベントタイプ */}
-      <div>
-        <Label>種類 *</Label>
-        <Select 
-          value={form.watch("eventType")} 
-          onValueChange={(value) => form.setValue("eventType", value)}
-        >
-          <SelectTrigger className="mt-1">
-            <SelectValue placeholder="イベントの種類を選択" />
-          </SelectTrigger>
-          <SelectContent>
-            {eventTypes.map((type) => {
-              const Icon = type.icon;
-              return (
-                <SelectItem key={type.value} value={type.value}>
+      <div className="grid grid-cols-2 gap-4">
+        <div>
+          <Label htmlFor="eventType">予定タイプ</Label>
+          <Select
+            value={form.watch("eventType")}
+            onValueChange={(value) => form.setValue("eventType", value)}
+          >
+            <SelectTrigger className="mt-1">
+              <SelectValue placeholder="予定タイプを選択" />
+            </SelectTrigger>
+            <SelectContent>
+              {eventTypes.map((type) => {
+                const IconComponent = type.icon;
+                return (
+                  <SelectItem key={type.value} value={type.value}>
+                    <div className="flex items-center">
+                      <IconComponent className={`w-4 h-4 mr-2 ${type.color}`} />
+                      {type.label}
+                    </div>
+                  </SelectItem>
+                );
+              })}
+            </SelectContent>
+          </Select>
+        </div>
+
+        <div>
+          <Label htmlFor="color">色</Label>
+          <Select
+            value={form.watch("color")}
+            onValueChange={(value) => form.setValue("color", value)}
+          >
+            <SelectTrigger className="mt-1">
+              <SelectValue placeholder="色を選択" />
+            </SelectTrigger>
+            <SelectContent>
+              {eventColors.map((color) => (
+                <SelectItem key={color.value} value={color.value}>
                   <div className="flex items-center">
-                    <Icon className={`w-4 h-4 mr-2 ${type.color}`} />
-                    {type.label}
+                    <div 
+                      className="w-4 h-4 rounded mr-2" 
+                      style={{ backgroundColor: color.value }}
+                    />
+                    {color.label}
                   </div>
                 </SelectItem>
-              );
-            })}
-          </SelectContent>
-        </Select>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
       </div>
 
-      {/* 終日チェックボックス */}
       <div className="flex items-center space-x-2">
         <Checkbox
           id="isAllDay"
-          checked={isAllDay}
-          onCheckedChange={(checked) => {
-            setIsAllDay(checked as boolean);
-            form.setValue("isAllDay", checked as boolean);
-          }}
+          checked={form.watch("isAllDay")}
+          onCheckedChange={(checked) => form.setValue("isAllDay", !!checked)}
         />
-        <Label htmlFor="isAllDay" className="text-sm font-medium">
-          終日
-        </Label>
+        <Label htmlFor="isAllDay">終日</Label>
       </div>
 
-      {/* 日時 */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div>
-          <Label htmlFor="startTime">開始{isAllDay ? "日" : "日時"} *</Label>
-          <Input
-            id="startTime"
-            type={isAllDay ? "date" : "datetime-local"}
-            {...form.register("startTime", {
-              setValueAs: (value) => new Date(value),
-            })}
-            defaultValue={
-              isAllDay 
-                ? formatDateLocal(new Date(initialData?.startTime || new Date()))
-                : formatDateTimeLocal(new Date(initialData?.startTime || new Date()))
-            }
-            className="mt-1"
-          />
+      {!isAllDay ? (
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <Label htmlFor="startTime">開始日時 *</Label>
+            <Input
+              id="startTime"
+              type="datetime-local"
+              value={formatDateTimeLocal(form.watch("startTime"))}
+              onChange={(e) => form.setValue("startTime", new Date(e.target.value))}
+              className="mt-1"
+            />
+          </div>
+          <div>
+            <Label htmlFor="endTime">終了日時 *</Label>
+            <Input
+              id="endTime"
+              type="datetime-local"
+              value={formatDateTimeLocal(form.watch("endTime"))}
+              onChange={(e) => form.setValue("endTime", new Date(e.target.value))}
+              className="mt-1"
+            />
+          </div>
         </div>
-        <div>
-          <Label htmlFor="endTime">終了{isAllDay ? "日" : "日時"} *</Label>
-          <Input
-            id="endTime"
-            type={isAllDay ? "date" : "datetime-local"}
-            {...form.register("endTime", {
-              setValueAs: (value) => new Date(value),
-            })}
-            defaultValue={
-              isAllDay 
-                ? formatDateLocal(new Date(initialData?.endTime || new Date()))
-                : formatDateTimeLocal(new Date(initialData?.endTime || new Date(Date.now() + 60 * 60 * 1000)))
-            }
-            className="mt-1"
-          />
+      ) : (
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <Label htmlFor="startDate">開始日 *</Label>
+            <Input
+              id="startDate"
+              type="date"
+              value={formatDateLocal(form.watch("startTime"))}
+              onChange={(e) => {
+                const date = new Date(e.target.value);
+                date.setHours(0, 0, 0, 0);
+                form.setValue("startTime", date);
+              }}
+              className="mt-1"
+            />
+          </div>
+          <div>
+            <Label htmlFor="endDate">終了日</Label>
+            <Input
+              id="endDate"
+              type="date"
+              value={formatDateLocal(form.watch("endTime"))}
+              onChange={(e) => {
+                const date = new Date(e.target.value);
+                date.setHours(23, 59, 59, 999);
+                form.setValue("endTime", date);
+              }}
+              className="mt-1"
+            />
+          </div>
         </div>
-      </div>
+      )}
 
-      {/* 場所 */}
       <div>
         <Label htmlFor="location">場所</Label>
         <Input
           id="location"
           {...form.register("location")}
-          placeholder="開催場所を入力"
           className="mt-1"
+          placeholder="開催場所"
         />
       </div>
 
-      {/* 檀家選択 */}
       <div>
-        <Label>関連檀家</Label>
-        <Select 
-          value={form.watch("parishionerId")?.toString() || ""} 
-          onValueChange={(value) => form.setValue("parishionerId", value ? parseInt(value) : null)}
+        <Label htmlFor="parishionerId">関連檀家</Label>
+        <Select
+          value={form.watch("parishionerId")?.toString() || ""}
+          onValueChange={(value) => form.setValue("parishionerId", value ? parseInt(value) : undefined)}
         >
           <SelectTrigger className="mt-1">
-            <SelectValue placeholder="関連する檀家を選択（任意）" />
+            <SelectValue placeholder="檀家を選択（任意）" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="">関連なし</SelectItem>
-            {parishioners.map((parishioner) => (
+            <SelectItem value="">なし</SelectItem>
+            {parishioners.map((parishioner: Parishioner) => (
               <SelectItem key={parishioner.id} value={parishioner.id.toString()}>
                 {parishioner.name}
               </SelectItem>
@@ -270,37 +309,17 @@ function EventForm({
         </Select>
       </div>
 
-      {/* カラー選択 */}
       <div>
-        <Label>カラー</Label>
-        <div className="flex flex-wrap gap-2 mt-1">
-          {eventColors.map((color) => (
-            <button
-              key={color.value}
-              type="button"
-              onClick={() => form.setValue("color", color.value)}
-              className={`w-8 h-8 rounded-full border-2 ${
-                form.watch("color") === color.value ? "border-gray-400" : "border-gray-200"
-              }`}
-              style={{ backgroundColor: color.value }}
-              title={color.label}
-            />
-          ))}
-        </div>
-      </div>
-
-      {/* 繰り返し */}
-      <div>
-        <Label>繰り返し</Label>
-        <Select 
-          value={form.watch("recurrence") || ""} 
-          onValueChange={(value) => form.setValue("recurrence", value || null)}
+        <Label htmlFor="recurrence">繰り返し</Label>
+        <Select
+          value={form.watch("recurrence")}
+          onValueChange={(value) => form.setValue("recurrence", value)}
         >
           <SelectTrigger className="mt-1">
-            <SelectValue placeholder="繰り返しパターンを選択" />
+            <SelectValue placeholder="繰り返し設定" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="">繰り返しなし</SelectItem>
+            <SelectItem value="none">なし</SelectItem>
             <SelectItem value="daily">毎日</SelectItem>
             <SelectItem value="weekly">毎週</SelectItem>
             <SelectItem value="monthly">毎月</SelectItem>
@@ -309,18 +328,13 @@ function EventForm({
         </Select>
       </div>
 
-      {/* ボタン */}
-      <div className="flex justify-end space-x-3 pt-4 border-t border-gray-200">
+      <div className="flex justify-end space-x-2 pt-4">
         <Button type="button" variant="outline" onClick={onCancel}>
           キャンセル
         </Button>
-        <Button
-          type="submit"
-          className="bg-temple-blue hover:bg-blue-700"
-          disabled={createEventMutation.isPending}
-        >
-          {createEventMutation.isPending 
-            ? (isEdit ? "更新中..." : "作成中...") 
+        <Button type="submit" disabled={mutation.isPending}>
+          {mutation.isPending 
+            ? "処理中..." 
             : (isEdit ? "更新" : "作成")
           }
         </Button>
