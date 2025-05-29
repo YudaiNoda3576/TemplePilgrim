@@ -104,9 +104,10 @@ export default function EventForm({
       onSuccess?.();
     },
     onError: (error) => {
+      console.error('Mutation error:', error);
       toast({
         title: "エラー",
-        description: `予定の${isEdit ? '更新' : '作成'}に失敗しました。`,
+        description: `予定の${isEdit ? '更新' : '作成'}に失敗しました。${error.message}`,
         variant: "destructive",
       });
     },
@@ -153,7 +154,9 @@ export default function EventForm({
   };
 
   return (
-    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+    <form onSubmit={form.handleSubmit(onSubmit, (errors) => {
+      console.log('Form validation errors:', errors);
+    })} className="space-y-4">
       <div>
         <Label htmlFor="title">タイトル *</Label>
         <Input
