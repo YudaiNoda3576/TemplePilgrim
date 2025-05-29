@@ -17,12 +17,12 @@ interface VisitFormProps {
 }
 
 const visitTypes = [
-  { value: "memorial_service", label: "Memorial Service" },
-  { value: "prayer_request", label: "Prayer Request" },
-  { value: "monthly_offering", label: "Monthly Offering" },
-  { value: "consultation", label: "Consultation" },
-  { value: "ceremony", label: "Ceremony" },
-  { value: "annual_memorial", label: "Annual Memorial" },
+  { value: "memorial_service", label: "追善法要" },
+  { value: "prayer_request", label: "祈祷依頼" },
+  { value: "monthly_offering", label: "月参り" },
+  { value: "consultation", label: "相談" },
+  { value: "ceremony", label: "法要・儀式" },
+  { value: "annual_memorial", label: "年忌法要" },
 ];
 
 export default function VisitForm({ onSuccess, onCancel, initialData }: VisitFormProps) {

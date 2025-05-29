@@ -29,16 +29,16 @@ export default function Visits() {
     },
     onSuccess: () => {
       toast({
-        title: "Success",
-        description: "Visit record deleted successfully",
+        title: "削除完了",
+        description: "お参り記録を削除しました",
       });
       queryClient.invalidateQueries({ queryKey: ["/api/visits"] });
       queryClient.invalidateQueries({ queryKey: ["/api/dashboard/stats"] });
     },
     onError: (error: any) => {
       toast({
-        title: "Error",
-        description: error.message || "Failed to delete visit record",
+        title: "エラー",
+        description: error.message || "お参り記録の削除に失敗しました",
         variant: "destructive",
       });
     },
@@ -57,19 +57,19 @@ export default function Visits() {
         <div className="px-6 py-4">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-2xl font-semibold text-gray-900">Visit Records</h2>
-              <p className="text-gray-600 mt-1">Manage temple visit records and services</p>
+              <h2 className="text-2xl font-semibold text-gray-900">お参り記録</h2>
+              <p className="text-gray-600 mt-1">寺院のお参り記録と法要を管理</p>
             </div>
             <Dialog open={visitDialogOpen} onOpenChange={setVisitDialogOpen}>
               <DialogTrigger asChild>
                 <Button className="bg-temple-blue hover:bg-blue-700">
                   <Plus className="w-4 h-4 mr-2" />
-                  New Visit Record
+                  新規お参り記録
                 </Button>
               </DialogTrigger>
               <DialogContent className="max-w-2xl">
                 <DialogHeader>
-                  <DialogTitle>Record New Visit</DialogTitle>
+                  <DialogTitle>新規お参り記録</DialogTitle>
                 </DialogHeader>
                 <VisitForm
                   onSuccess={() => setVisitDialogOpen(false)}
@@ -155,7 +155,7 @@ export default function Visits() {
                         </span>
                       </TableCell>
                       <TableCell>
-                        {format(new Date(visit.visitedAt), "MMM d, yyyy HH:mm")}
+                        {format(new Date(visit.visitedAt), "yyyy年M月d日 HH:mm")}
                       </TableCell>
                       <TableCell>{visit.staff.name}</TableCell>
                       <TableCell className="max-w-xs truncate">

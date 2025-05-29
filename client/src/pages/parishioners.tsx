@@ -80,14 +80,14 @@ export default function Parishioners() {
         <div className="px-6 py-4">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-2xl font-semibold text-gray-900">Parishioners</h2>
-              <p className="text-gray-600 mt-1">Manage temple member information and records</p>
+              <h2 className="text-2xl font-semibold text-gray-900">檀家管理</h2>
+              <p className="text-gray-600 mt-1">檀家の情報と記録を管理</p>
             </div>
             <Dialog open={parishionerDialogOpen} onOpenChange={setParishionerDialogOpen}>
               <DialogTrigger asChild>
                 <Button className="bg-temple-green hover:bg-green-700">
                   <Plus className="w-4 h-4 mr-2" />
-                  Add Parishioner
+                  檀家を追加
                 </Button>
               </DialogTrigger>
               <DialogContent className="max-w-2xl">
