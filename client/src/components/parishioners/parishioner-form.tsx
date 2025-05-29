@@ -77,7 +77,7 @@ export default function ParishionerForm({
   };
 
   return (
-    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 lg:space-y-6">
       <div>
         <Label htmlFor="name">氏名</Label>
         <Input
@@ -108,7 +108,7 @@ export default function ParishionerForm({
         )}
       </div>
 
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div>
           <Label htmlFor="phoneNumber">電話番号</Label>
           <Input
@@ -150,15 +150,15 @@ export default function ParishionerForm({
         />
       </div>
 
-      <div className="flex justify-end space-x-3 pt-4 border-t border-gray-200">
+      <div className="flex flex-col lg:flex-row justify-end space-y-3 lg:space-y-0 lg:space-x-3 pt-4 border-t border-gray-200">
         {onCancel && (
-          <Button type="button" variant="outline" onClick={onCancel}>
+          <Button type="button" variant="outline" onClick={onCancel} className="order-2 lg:order-1">
             キャンセル
           </Button>
         )}
         <Button
           type="submit"
-          className="bg-temple-green hover:bg-green-700"
+          className="bg-temple-green hover:bg-green-700 order-1 lg:order-2"
           disabled={createParishionerMutation.isPending}
         >
           {createParishionerMutation.isPending 

@@ -76,15 +76,15 @@ export default function VisitForm({ onSuccess, onCancel, initialData }: VisitFor
   };
 
   return (
-    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-      <div className="grid grid-cols-2 gap-4">
+    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 lg:space-y-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div>
           <Label htmlFor="parishionerId">檀家</Label>
           <Select
             value={form.watch("parishionerId")?.toString()}
             onValueChange={(value) => form.setValue("parishionerId", parseInt(value))}
           >
-            <SelectTrigger>
+            <SelectTrigger className="mt-1">
               <SelectValue placeholder="檀家を選択してください" />
             </SelectTrigger>
             <SelectContent>
@@ -108,7 +108,7 @@ export default function VisitForm({ onSuccess, onCancel, initialData }: VisitFor
             value={form.watch("staffId")?.toString()}
             onValueChange={(value) => form.setValue("staffId", parseInt(value))}
           >
-            <SelectTrigger>
+            <SelectTrigger className="mt-1">
               <SelectValue placeholder="寺務員を選択してください" />
             </SelectTrigger>
             <SelectContent>
@@ -127,7 +127,7 @@ export default function VisitForm({ onSuccess, onCancel, initialData }: VisitFor
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div>
           <Label htmlFor="visitedAt">お参り日時</Label>
           <Input
@@ -151,7 +151,7 @@ export default function VisitForm({ onSuccess, onCancel, initialData }: VisitFor
             value={form.watch("visitType")}
             onValueChange={(value) => form.setValue("visitType", value)}
           >
-            <SelectTrigger>
+            <SelectTrigger className="mt-1">
               <SelectValue placeholder="種類を選択してください" />
             </SelectTrigger>
             <SelectContent>
@@ -181,15 +181,15 @@ export default function VisitForm({ onSuccess, onCancel, initialData }: VisitFor
         />
       </div>
 
-      <div className="flex justify-end space-x-3 pt-4 border-t border-gray-200">
+      <div className="flex flex-col lg:flex-row justify-end space-y-3 lg:space-y-0 lg:space-x-3 pt-4 border-t border-gray-200">
         {onCancel && (
-          <Button type="button" variant="outline" onClick={onCancel}>
+          <Button type="button" variant="outline" onClick={onCancel} className="order-2 lg:order-1">
             キャンセル
           </Button>
         )}
         <Button
           type="submit"
-          className="bg-temple-blue hover:bg-blue-700"
+          className="bg-temple-blue hover:bg-blue-700 order-1 lg:order-2"
           disabled={createVisitMutation.isPending}
         >
           {createVisitMutation.isPending ? "保存中..." : "お参り記録を保存"}
