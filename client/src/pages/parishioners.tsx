@@ -74,23 +74,23 @@ export default function Parishioners() {
   };
 
   return (
-    <div className="p-6">
+    <div className="p-3 lg:p-6">
       {/* Header */}
-      <header className="bg-white shadow-sm border-b border-gray-200 -m-6 mb-6">
-        <div className="px-6 py-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="text-2xl font-semibold text-gray-900">檀家管理</h2>
-              <p className="text-gray-600 mt-1">檀家の情報と記録を管理</p>
+      <header className="bg-white shadow-sm border-b border-gray-200 -m-3 lg:-m-6 mb-6">
+        <div className="px-3 lg:px-6 py-4">
+          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between">
+            <div className="mb-4 lg:mb-0">
+              <h2 className="text-xl lg:text-2xl font-semibold text-gray-900">檀家管理</h2>
+              <p className="text-gray-600 mt-1 text-sm lg:text-base">檀家の情報と記録を管理</p>
             </div>
             <Dialog open={parishionerDialogOpen} onOpenChange={setParishionerDialogOpen}>
               <DialogTrigger asChild>
-                <Button className="bg-temple-green hover:bg-green-700">
+                <Button className="bg-temple-green hover:bg-green-700 text-sm">
                   <Plus className="w-4 h-4 mr-2" />
                   檀家を追加
                 </Button>
               </DialogTrigger>
-              <DialogContent className="max-w-2xl">
+              <DialogContent className="max-w-[95vw] lg:max-w-2xl">
                 <DialogHeader>
                   <DialogTitle>
                     {editingParishioner ? "檀家情報を編集" : "新規檀家を追加"}
@@ -111,7 +111,7 @@ export default function Parishioners() {
 
       <Card>
         <CardHeader>
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
             <CardTitle>全ての檀家</CardTitle>
             <div className="relative">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
@@ -119,7 +119,7 @@ export default function Parishioners() {
                 placeholder="檀家を検索..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10 w-80"
+                className="pl-10 w-full lg:w-80"
               />
             </div>
           </div>
@@ -154,21 +154,23 @@ export default function Parishioners() {
               )}
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>氏名</TableHead>
-                    <TableHead>連絡先</TableHead>
-                    <TableHead>地域</TableHead>
-                    <TableHead>備考</TableHead>
-                    <TableHead className="text-right">操作</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {filteredParishioners.map((parishioner) => (
-                    <TableRow key={parishioner.id}>
-                      <TableCell>
+            <>
+              {/* Desktop Table */}
+              <div className="hidden lg:block overflow-x-auto">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>氏名</TableHead>
+                      <TableHead>連絡先</TableHead>
+                      <TableHead>地域</TableHead>
+                      <TableHead>備考</TableHead>
+                      <TableHead className="text-right">操作</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {filteredParishioners.map((parishioner) => (
+                      <TableRow key={parishioner.id}>
+                        <TableCell>
                         <div className="flex items-center space-x-3">
                           <div className="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
                             <User className="w-5 h-5 text-temple-green" />
@@ -246,6 +248,80 @@ export default function Parishioners() {
                 </TableBody>
               </Table>
             </div>
+
+            {/* Mobile Card Layout */}
+            <div className="lg:hidden space-y-4">
+              {filteredParishioners.map((parishioner) => (
+                <div key={parishioner.id} className="border rounded-lg p-4 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center space-x-3">
+                      <div className="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center">
+                        <User className="w-4 h-4 text-temple-green" />
+                      </div>
+                      <span className="font-medium">{parishioner.name}</span>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <Button variant="ghost" size="sm" onClick={() => handleEdit(parishioner)}>
+                        <Edit className="w-4 h-4" />
+                      </Button>
+                      <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                          <Button variant="ghost" size="sm" className="text-red-600 hover:text-red-700">
+                            <Trash2 className="w-4 h-4" />
+                          </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                          <AlertDialogHeader>
+                            <AlertDialogTitle>檀家の削除</AlertDialogTitle>
+                            <AlertDialogDescription>
+                              {parishioner.name}さんを削除してもよろしいですか？この操作は元に戻すことができません。
+                            </AlertDialogDescription>
+                          </AlertDialogHeader>
+                          <AlertDialogFooter>
+                            <AlertDialogCancel>キャンセル</AlertDialogCancel>
+                            <AlertDialogAction
+                              onClick={() => deleteParishionerMutation.mutate(parishioner.id)}
+                              className="bg-red-600 hover:bg-red-700"
+                            >
+                              削除
+                            </AlertDialogAction>
+                          </AlertDialogFooter>
+                        </AlertDialogContent>
+                      </AlertDialog>
+                    </div>
+                  </div>
+                  
+                  {parishioner.region && (
+                    <div className="flex items-center">
+                      <Badge className={getRegionColor(parishioner.region)}>
+                        {parishioner.region.replace(/^\w/, c => c.toUpperCase())}地区
+                      </Badge>
+                    </div>
+                  )}
+                  
+                  <div className="space-y-2 text-sm">
+                    {parishioner.phoneNumber && (
+                      <div className="flex items-center text-gray-600">
+                        <Phone className="w-4 h-4 mr-2" />
+                        {parishioner.phoneNumber}
+                      </div>
+                    )}
+                    {parishioner.address && (
+                      <div className="flex items-center text-gray-600">
+                        <MapPin className="w-4 h-4 mr-2" />
+                        <span>{parishioner.address}</span>
+                      </div>
+                    )}
+                    {parishioner.notes && (
+                      <div className="text-gray-500">
+                        <span className="font-medium">備考:</span> {parishioner.notes}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </>
           )}
         </CardContent>
       </Card>

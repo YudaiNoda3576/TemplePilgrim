@@ -77,23 +77,23 @@ export default function Memorial() {
   };
 
   return (
-    <div className="p-6">
+    <div className="p-3 lg:p-6">
       {/* Header */}
-      <header className="bg-white shadow-sm border-b border-gray-200 -m-6 mb-6">
-        <div className="px-6 py-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="text-2xl font-semibold text-gray-900">過去帳</h2>
-              <p className="text-gray-600 mt-1">戒名と追善供養の記録を管理</p>
+      <header className="bg-white shadow-sm border-b border-gray-200 -m-3 lg:-m-6 mb-6">
+        <div className="px-3 lg:px-6 py-4">
+          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between">
+            <div className="mb-4 lg:mb-0">
+              <h2 className="text-xl lg:text-2xl font-semibold text-gray-900">過去帳</h2>
+              <p className="text-gray-600 mt-1 text-sm lg:text-base">戒名と追善供養の記録を管理</p>
             </div>
             <Dialog open={memorialDialogOpen} onOpenChange={setMemorialDialogOpen}>
               <DialogTrigger asChild>
-                <Button className="bg-temple-purple hover:bg-purple-700">
+                <Button className="bg-temple-purple hover:bg-purple-700 text-sm">
                   <Plus className="w-4 h-4 mr-2" />
                   過去帳に追加
                 </Button>
               </DialogTrigger>
-              <DialogContent className="max-w-2xl">
+              <DialogContent className="max-w-[95vw] lg:max-w-2xl">
                 <DialogHeader>
                   <DialogTitle>
                     {editingMemorial ? "過去帳を編集" : "新規過去帳記録"}
