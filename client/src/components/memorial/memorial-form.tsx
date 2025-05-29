@@ -52,8 +52,8 @@ export default function MemorialForm({
     },
     onSuccess: () => {
       toast({
-        title: "Success",
-        description: `Memorial record ${isEdit ? "updated" : "created"} successfully`,
+        title: "成功",
+        description: `過去帳記録を${isEdit ? "更新" : "登録"}しました`,
       });
       queryClient.invalidateQueries({ queryKey: ["/api/memorial-records"] });
       queryClient.invalidateQueries({ queryKey: ["/api/dashboard/stats"] });
@@ -61,8 +61,8 @@ export default function MemorialForm({
     },
     onError: (error: any) => {
       toast({
-        title: "Error",
-        description: error.message || `Failed to ${isEdit ? "update" : "create"} memorial record`,
+        title: "エラー",
+        description: error.message || `過去帳記録の${isEdit ? "更新" : "登録"}に失敗しました`,
         variant: "destructive",
       });
     },
@@ -75,13 +75,13 @@ export default function MemorialForm({
   return (
     <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
       <div>
-        <Label htmlFor="parishionerId">Parishioner</Label>
+        <Label htmlFor="parishionerId">檀家</Label>
         <Select
           value={form.watch("parishionerId")?.toString()}
           onValueChange={(value) => form.setValue("parishionerId", parseInt(value))}
         >
           <SelectTrigger>
-            <SelectValue placeholder="Select Parishioner" />
+            <SelectValue placeholder="檀家を選択してください" />
           </SelectTrigger>
           <SelectContent>
             {parishioners?.map((parishioner) => (
@@ -100,11 +100,11 @@ export default function MemorialForm({
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label htmlFor="posthumousName">Posthumous Name (戒名)</Label>
+          <Label htmlFor="posthumousName">戒名</Label>
           <Input
             id="posthumousName"
             {...form.register("posthumousName")}
-            placeholder="Enter posthumous name"
+            placeholder="戒名を入力してください"
             className="mt-1"
           />
           {form.formState.errors.posthumousName && (
@@ -115,11 +115,11 @@ export default function MemorialForm({
         </div>
 
         <div>
-          <Label htmlFor="secularName">Secular Name (俗名)</Label>
+          <Label htmlFor="secularName">俗名</Label>
           <Input
             id="secularName"
             {...form.register("secularName")}
-            placeholder="Enter secular name"
+            placeholder="俗名を入力してください"
             className="mt-1"
           />
           {form.formState.errors.secularName && (
@@ -131,7 +131,7 @@ export default function MemorialForm({
       </div>
 
       <div>
-        <Label htmlFor="deathDate">Death Date</Label>
+        <Label htmlFor="deathDate">命日</Label>
         <Input
           id="deathDate"
           type="date"
@@ -148,11 +148,11 @@ export default function MemorialForm({
       </div>
 
       <div>
-        <Label htmlFor="remarks">Remarks (Optional)</Label>
+        <Label htmlFor="remarks">備考（任意）</Label>
         <Textarea
           id="remarks"
           {...form.register("remarks")}
-          placeholder="Additional notes about the memorial record..."
+          placeholder="過去帳記録に関する追加情報をご記入ください..."
           className="mt-1"
           rows={4}
         />
@@ -161,7 +161,7 @@ export default function MemorialForm({
       <div className="flex justify-end space-x-3 pt-4 border-t border-gray-200">
         {onCancel && (
           <Button type="button" variant="outline" onClick={onCancel}>
-            Cancel
+            キャンセル
           </Button>
         )}
         <Button
@@ -170,8 +170,8 @@ export default function MemorialForm({
           disabled={createMemorialMutation.isPending}
         >
           {createMemorialMutation.isPending 
-            ? (isEdit ? "Updating..." : "Creating...")
-            : (isEdit ? "Update Memorial Record" : "Create Memorial Record")
+            ? (isEdit ? "更新中..." : "登録中...")
+            : (isEdit ? "過去帳を更新" : "過去帳に登録")
           }
         </Button>
       </div>

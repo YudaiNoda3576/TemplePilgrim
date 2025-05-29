@@ -36,16 +36,16 @@ export default function Memorial() {
     },
     onSuccess: () => {
       toast({
-        title: "Success",
-        description: "Memorial record deleted successfully",
+        title: "削除完了",
+        description: "過去帳記録を削除しました",
       });
       queryClient.invalidateQueries({ queryKey: ["/api/memorial-records"] });
       queryClient.invalidateQueries({ queryKey: ["/api/dashboard/stats"] });
     },
     onError: (error: any) => {
       toast({
-        title: "Error",
-        description: error.message || "Failed to delete memorial record",
+        title: "エラー",
+        description: error.message || "過去帳記録の削除に失敗しました",
         variant: "destructive",
       });
     },
@@ -246,12 +246,12 @@ export default function Memorial() {
                                 </AlertDialogDescription>
                               </AlertDialogHeader>
                               <AlertDialogFooter>
-                                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                <AlertDialogCancel>キャンセル</AlertDialogCancel>
                                 <AlertDialogAction
                                   onClick={() => deleteMemorialMutation.mutate(memorial.id)}
                                   className="bg-red-600 hover:bg-red-700"
                                 >
-                                  Delete
+                                  削除
                                 </AlertDialogAction>
                               </AlertDialogFooter>
                             </AlertDialogContent>
