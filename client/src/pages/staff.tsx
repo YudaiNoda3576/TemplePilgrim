@@ -360,6 +360,80 @@ export default function Staff() {
                 </TableBody>
               </Table>
             </div>
+
+            {/* Mobile Card Layout */}
+            <div className="lg:hidden space-y-4">
+              {filteredStaff.map((member) => (
+                <div key={member.id} className="border rounded-lg p-4 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center space-x-3">
+                      <div className="w-8 h-8 bg-red-100 rounded-full flex items-center justify-center">
+                        <User className="w-4 h-4 text-temple-red" />
+                      </div>
+                      <div>
+                        <span className="font-medium">{member.name}</span>
+                        <div className="text-sm text-gray-500">{member.email}</div>
+                      </div>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <Button variant="ghost" size="sm">
+                        <UserRoundCheck className="w-4 h-4" />
+                      </Button>
+                      <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                          <Button variant="ghost" size="sm" className="text-red-600 hover:text-red-700">
+                            <Trash2 className="w-4 h-4" />
+                          </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                          <AlertDialogHeader>
+                            <AlertDialogTitle>寺務員の削除</AlertDialogTitle>
+                            <AlertDialogDescription>
+                              {member.name}さんを削除してもよろしいですか？この操作は元に戻すことができません。
+                            </AlertDialogDescription>
+                          </AlertDialogHeader>
+                          <AlertDialogFooter>
+                            <AlertDialogCancel>キャンセル</AlertDialogCancel>
+                            <AlertDialogAction
+                              onClick={() => deleteStaffMutation.mutate(member.id)}
+                              className="bg-red-600 hover:bg-red-700"
+                            >
+                              削除
+                            </AlertDialogAction>
+                          </AlertDialogFooter>
+                        </AlertDialogContent>
+                      </AlertDialog>
+                    </div>
+                  </div>
+                  
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center space-x-2">
+                      <Badge className={getRoleBadge(member.role)}>
+                        {member.role === "admin" ? (
+                          <>
+                            <Shield className="w-3 h-3 mr-1" />
+                            管理者
+                          </>
+                        ) : (
+                          <>
+                            <UserRoundCheck className="w-3 h-3 mr-1" />
+                            寺務員
+                          </>
+                        )}
+                      </Badge>
+                      <Badge className={getStatusBadge(member.isActive)}>
+                        {member.isActive ? "有効" : "保留中"}
+                      </Badge>
+                    </div>
+                  </div>
+                  
+                  <div className="text-sm text-gray-500">
+                    <span>参加日: {format(new Date(member.createdAt), "yyyy年M月d日")}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </>
           )}
         </CardContent>
       </Card>

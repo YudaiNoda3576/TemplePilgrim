@@ -327,11 +327,7 @@ export default function Memorial() {
                         </span>
                       </div>
                     )}
-                    {memorial.deathCause && (
-                      <div className="text-gray-500">
-                        <span className="font-medium">備考:</span> {memorial.deathCause}
-                      </div>
-                    )}
+
                   </div>
                 </div>
               ))}
