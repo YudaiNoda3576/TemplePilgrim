@@ -75,16 +75,22 @@ export default function EventForm({
       const url = isEdit && eventId ? `/api/events/${eventId}` : '/api/events';
       const method = isEdit ? 'PUT' : 'POST';
       
+      const token = localStorage.getItem('token');
+      
       const response = await fetch(url, {
         method,
         body: JSON.stringify(data),
         headers: {
           'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`,
         },
+        credentials: 'include',
       });
       
       if (!response.ok) {
-        throw new Error('Failed to save event');
+        const errorText = await response.text();
+        console.error('API Error:', response.status, errorText);
+        throw new Error(`Failed to save event: ${response.status}`);
       }
       
       return response.json();
@@ -112,6 +118,8 @@ export default function EventForm({
   }, [form.watch("isAllDay")]);
 
   const onSubmit = (data: InsertEvent) => {
+    console.log('フォーム送信開始:', data);
+    
     // 終日の場合は時間を調整
     if (isAllDay) {
       const startDate = new Date(data.startTime);
@@ -124,6 +132,7 @@ export default function EventForm({
       data.endTime = endDate;
     }
 
+    console.log('処理後のデータ:', data);
     mutation.mutate(data);
   };
 
