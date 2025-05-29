@@ -51,23 +51,23 @@ export default function Visits() {
   ) || [];
 
   return (
-    <div className="p-6">
+    <div className="p-3 lg:p-6">
       {/* Header */}
-      <header className="bg-white shadow-sm border-b border-gray-200 -m-6 mb-6">
-        <div className="px-6 py-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="text-2xl font-semibold text-gray-900">お参り記録</h2>
-              <p className="text-gray-600 mt-1">寺院のお参り記録と法要を管理</p>
+      <header className="bg-white shadow-sm border-b border-gray-200 -m-3 lg:-m-6 mb-6">
+        <div className="px-3 lg:px-6 py-4">
+          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between">
+            <div className="mb-4 lg:mb-0">
+              <h2 className="text-xl lg:text-2xl font-semibold text-gray-900">お参り記録</h2>
+              <p className="text-gray-600 mt-1 text-sm lg:text-base">寺院のお参り記録と法要を管理</p>
             </div>
             <Dialog open={visitDialogOpen} onOpenChange={setVisitDialogOpen}>
               <DialogTrigger asChild>
-                <Button className="bg-temple-blue hover:bg-blue-700">
+                <Button className="bg-temple-blue hover:bg-blue-700 text-sm">
                   <Plus className="w-4 h-4 mr-2" />
                   新規お参り記録
                 </Button>
               </DialogTrigger>
-              <DialogContent className="max-w-2xl">
+              <DialogContent className="max-w-[95vw] lg:max-w-2xl">
                 <DialogHeader>
                   <DialogTitle>新規お参り記録</DialogTitle>
                 </DialogHeader>
@@ -83,15 +83,15 @@ export default function Visits() {
 
       <Card>
         <CardHeader>
-          <div className="flex items-center justify-between">
-            <CardTitle>すべてのお参り記録</CardTitle>
-            <div className="relative">
+          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between">
+            <CardTitle className="mb-4 lg:mb-0">すべてのお参り記録</CardTitle>
+            <div className="relative w-full lg:w-80">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
               <Input
                 placeholder="お参り記録を検索..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10 w-80"
+                className="pl-10 w-full"
               />
             </div>
           </div>
@@ -126,28 +126,30 @@ export default function Visits() {
               )}
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>檀家</TableHead>
-                    <TableHead>お参りの種類</TableHead>
-                    <TableHead>日時</TableHead>
-                    <TableHead>対応寺務員</TableHead>
-                    <TableHead>備考</TableHead>
-                    <TableHead className="text-right">操作</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {filteredVisits.map((visit) => (
-                    <TableRow key={visit.id}>
-                      <TableCell>
-                        <div className="flex items-center space-x-3">
-                          <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
-                            <User className="w-4 h-4 text-temple-blue" />
+            <>
+              {/* Desktop Table */}
+              <div className="hidden lg:block overflow-x-auto">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>檀家</TableHead>
+                      <TableHead>お参りの種類</TableHead>
+                      <TableHead>日時</TableHead>
+                      <TableHead>対応寺務員</TableHead>
+                      <TableHead>備考</TableHead>
+                      <TableHead className="text-right">操作</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {filteredVisits.map((visit) => (
+                      <TableRow key={visit.id}>
+                        <TableCell>
+                          <div className="flex items-center space-x-3">
+                            <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
+                              <User className="w-4 h-4 text-temple-blue" />
+                            </div>
+                            <span className="font-medium">{visit.parishioner.name}</span>
                           </div>
-                          <span className="font-medium">{visit.parishioner.name}</span>
-                        </div>
                       </TableCell>
                       <TableCell>
                         <span className="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-gray-100 text-gray-800">
@@ -197,6 +199,75 @@ export default function Visits() {
                 </TableBody>
               </Table>
             </div>
+
+            {/* Mobile Card Layout */}
+            <div className="lg:hidden space-y-4">
+              {filteredVisits.map((visit) => (
+                <div key={visit.id} className="border rounded-lg p-4 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center space-x-3">
+                      <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
+                        <User className="w-4 h-4 text-temple-blue" />
+                      </div>
+                      <span className="font-medium">{visit.parishioner.name}</span>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <Button variant="ghost" size="sm">
+                        <Edit className="w-4 h-4" />
+                      </Button>
+                      <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                          <Button variant="ghost" size="sm" className="text-red-600 hover:text-red-700">
+                            <Trash2 className="w-4 h-4" />
+                          </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                          <AlertDialogHeader>
+                            <AlertDialogTitle>お参り記録の削除</AlertDialogTitle>
+                            <AlertDialogDescription>
+                              このお参り記録を削除してもよろしいですか？この操作は元に戻すことができません。
+                            </AlertDialogDescription>
+                          </AlertDialogHeader>
+                          <AlertDialogFooter>
+                            <AlertDialogCancel>キャンセル</AlertDialogCancel>
+                            <AlertDialogAction
+                              onClick={() => deleteVisitMutation.mutate(visit.id)}
+                              className="bg-red-600 hover:bg-red-700"
+                            >
+                              削除
+                            </AlertDialogAction>
+                          </AlertDialogFooter>
+                        </AlertDialogContent>
+                      </AlertDialog>
+                    </div>
+                  </div>
+                  
+                  <div className="grid grid-cols-2 gap-2 text-sm">
+                    <div>
+                      <span className="text-gray-500">種類:</span>
+                      <span className="ml-1 font-medium">{visit.visitType.replace(/_/g, ' ')}</span>
+                    </div>
+                    <div>
+                      <span className="text-gray-500">対応:</span>
+                      <span className="ml-1 font-medium">{visit.staff.name}</span>
+                    </div>
+                  </div>
+                  
+                  <div className="text-sm">
+                    <span className="text-gray-500">日時:</span>
+                    <span className="ml-1">{format(new Date(visit.visitedAt), "yyyy年M月d日 HH:mm")}</span>
+                  </div>
+                  
+                  {visit.remarks && (
+                    <div className="text-sm">
+                      <span className="text-gray-500">備考:</span>
+                      <span className="ml-1">{visit.remarks}</span>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </>
           )}
         </CardContent>
       </Card>
