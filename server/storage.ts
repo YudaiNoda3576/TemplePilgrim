@@ -72,6 +72,7 @@ export class MemStorage implements IStorage {
     this.parishioners = new Map();
     this.visits = new Map();
     this.memorialRecords = new Map();
+    this.events = new Map();
     this.initializeDefaultData();
   }
 
@@ -284,6 +285,84 @@ export class MemStorage implements IStorage {
       const thisYearDate = new Date(now.getFullYear(), deathDate.getMonth(), deathDate.getDate());
       return thisYearDate >= now && thisYearDate <= nextMonth;
     }).sort((a, b) => new Date(a.deathDate).getTime() - new Date(b.deathDate).getTime());
+  }
+
+  // Event methods
+  async getEvent(id: number): Promise<Event | undefined> {
+    return this.events.get(id);
+  }
+
+  async getAllEvents(): Promise<EventWithRelations[]> {
+    const eventsArray = Array.from(this.events.values());
+    const result: EventWithRelations[] = [];
+    
+    for (const event of eventsArray) {
+      const createdByUser = this.users.get(event.createdBy);
+      const parishioner = event.parishionerId ? this.parishioners.get(event.parishionerId) : undefined;
+      
+      if (createdByUser) {
+        result.push({
+          ...event,
+          createdByUser,
+          parishioner,
+        });
+      }
+    }
+    
+    return result.sort((a, b) => new Date(a.startTime).getTime() - new Date(b.startTime).getTime());
+  }
+
+  async getEventsByDateRange(startDate: Date, endDate: Date): Promise<EventWithRelations[]> {
+    const allEvents = await this.getAllEvents();
+    return allEvents.filter(event => {
+      const eventStart = new Date(event.startTime);
+      return eventStart >= startDate && eventStart <= endDate;
+    });
+  }
+
+  async getEventsByMonth(year: number, month: number): Promise<EventWithRelations[]> {
+    const startDate = new Date(year, month - 1, 1);
+    const endDate = new Date(year, month, 0, 23, 59, 59);
+    return this.getEventsByDateRange(startDate, endDate);
+  }
+
+  async createEvent(insertEvent: InsertEvent): Promise<Event> {
+    const event: Event = {
+      id: this.currentEventId++,
+      ...insertEvent,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    
+    this.events.set(event.id, event);
+    return event;
+  }
+
+  async updateEvent(id: number, updates: Partial<InsertEvent>): Promise<Event | undefined> {
+    const event = this.events.get(id);
+    if (!event) return undefined;
+    
+    const updatedEvent: Event = {
+      ...event,
+      ...updates,
+      updatedAt: new Date(),
+    };
+    
+    this.events.set(id, updatedEvent);
+    return updatedEvent;
+  }
+
+  async deleteEvent(id: number): Promise<boolean> {
+    return this.events.delete(id);
+  }
+
+  async getUpcomingEvents(limit: number = 10): Promise<EventWithRelations[]> {
+    const now = new Date();
+    const allEvents = await this.getAllEvents();
+    
+    return allEvents
+      .filter(event => new Date(event.startTime) >= now)
+      .slice(0, limit);
   }
 }
 

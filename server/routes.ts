@@ -436,6 +436,83 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Event routes
+  app.get("/api/events", authenticateToken, async (req: AuthRequest, res: Response) => {
+    try {
+      const { year, month, start, end } = req.query;
+      
+      if (year && month) {
+        const events = await storage.getEventsByMonth(parseInt(year as string), parseInt(month as string));
+        res.json(events);
+      } else if (start && end) {
+        const startDate = new Date(start as string);
+        const endDate = new Date(end as string);
+        const events = await storage.getEventsByDateRange(startDate, endDate);
+        res.json(events);
+      } else {
+        const events = await storage.getAllEvents();
+        res.json(events);
+      }
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.get("/api/events/:id", authenticateToken, async (req: AuthRequest, res: Response) => {
+    try {
+      const id = parseInt(req.params.id);
+      const event = await storage.getEvent(id);
+      
+      if (!event) {
+        return res.status(404).json({ error: "イベントが見つかりません" });
+      }
+      
+      res.json(event);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.post("/api/events", authenticateToken, async (req: AuthRequest, res: Response) => {
+    try {
+      const eventData = { ...req.body, createdBy: req.user!.id };
+      const event = await storage.createEvent(eventData);
+      res.status(201).json(event);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.put("/api/events/:id", authenticateToken, async (req: AuthRequest, res: Response) => {
+    try {
+      const id = parseInt(req.params.id);
+      const event = await storage.updateEvent(id, req.body);
+      
+      if (!event) {
+        return res.status(404).json({ error: "イベントが見つかりません" });
+      }
+      
+      res.json(event);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.delete("/api/events/:id", authenticateToken, async (req: AuthRequest, res: Response) => {
+    try {
+      const id = parseInt(req.params.id);
+      const success = await storage.deleteEvent(id);
+      
+      if (!success) {
+        return res.status(404).json({ error: "イベントが見つかりません" });
+      }
+      
+      res.json({ message: "イベントを削除しました" });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
