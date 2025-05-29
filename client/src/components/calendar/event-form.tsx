@@ -40,7 +40,7 @@ const eventColors = [
   { value: "#f97316", label: "オレンジ" },
 ];
 
-export default function EventForm({ 
+function EventForm({ 
   onSuccess, 
   onCancel, 
   initialData, 
@@ -97,7 +97,8 @@ export default function EventForm({
   });
 
   useEffect(() => {
-    setIsAllDay(form.watch("isAllDay"));
+    const isAllDayValue = form.watch("isAllDay");
+    setIsAllDay(isAllDayValue || false);
   }, [form.watch("isAllDay")]);
 
   const onSubmit = (data: InsertEvent) => {
