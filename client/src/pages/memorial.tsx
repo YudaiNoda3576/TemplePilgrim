@@ -90,13 +90,13 @@ export default function Memorial() {
               <DialogTrigger asChild>
                 <Button className="bg-temple-purple hover:bg-purple-700">
                   <Plus className="w-4 h-4 mr-2" />
-                  Add Memorial Record
+                  過去帳に追加
                 </Button>
               </DialogTrigger>
               <DialogContent className="max-w-2xl">
                 <DialogHeader>
                   <DialogTitle>
-                    {editingMemorial ? "Edit Memorial Record" : "Add New Memorial Record"}
+                    {editingMemorial ? "過去帳を編集" : "新規過去帳記録"}
                   </DialogTitle>
                 </DialogHeader>
                 <MemorialForm
@@ -116,16 +116,16 @@ export default function Memorial() {
         <CardHeader>
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-4">
-              <CardTitle>Memorial Records</CardTitle>
+              <CardTitle>過去帳記録</CardTitle>
               <Tabs value={activeTab} onValueChange={setActiveTab}>
                 <TabsList>
                   <TabsTrigger value="all" className="flex items-center">
                     <Book className="w-4 h-4 mr-2" />
-                    All Records
+                    全ての記録
                   </TabsTrigger>
                   <TabsTrigger value="upcoming" className="flex items-center">
                     <CalendarDays className="w-4 h-4 mr-2" />
-                    Upcoming Anniversaries
+                    年忌法要予定
                   </TabsTrigger>
                 </TabsList>
               </Tabs>
@@ -133,7 +133,7 @@ export default function Memorial() {
             <div className="relative">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
               <Input
-                placeholder="Search memorial records..."
+                placeholder="過去帳を検索..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="pl-10 w-80"
@@ -154,20 +154,20 @@ export default function Memorial() {
             <div className="text-center py-12">
               <Book className="w-12 h-12 mx-auto text-gray-300 mb-4" />
               <h3 className="text-lg font-medium text-gray-900 mb-2">
-                {searchQuery ? "No memorial records found" : 
-                 activeTab === "upcoming" ? "No upcoming anniversaries" : "No memorial records yet"}
+                {searchQuery ? "過去帳記録が見つかりません" : 
+                 activeTab === "upcoming" ? "年忌法要の予定がありません" : "過去帳記録がまだありません"}
               </h3>
               <p className="text-gray-500 mb-4">
-                {searchQuery ? "Try adjusting your search terms" : 
-                 activeTab === "upcoming" ? "No memorial anniversaries in the next month" :
-                 "Start by adding your first memorial record"}
+                {searchQuery ? "検索条件を変更してお試しください" : 
+                 activeTab === "upcoming" ? "来月までの年忌法要予定はありません" :
+                 "最初の過去帳記録を追加してください"}
               </p>
               {!searchQuery && activeTab === "all" && (
                 <Dialog open={memorialDialogOpen} onOpenChange={setMemorialDialogOpen}>
                   <DialogTrigger asChild>
                     <Button className="bg-temple-purple hover:bg-purple-700">
                       <Plus className="w-4 h-4 mr-2" />
-                      Add First Memorial Record
+                      最初の過去帳記録
                     </Button>
                   </DialogTrigger>
                 </Dialog>
@@ -178,13 +178,13 @@ export default function Memorial() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Posthumous Name (戒名)</TableHead>
-                    <TableHead>Secular Name (俗名)</TableHead>
-                    <TableHead>Parishioner</TableHead>
-                    <TableHead>Death Date</TableHead>
-                    {activeTab === "upcoming" && <TableHead>Anniversary</TableHead>}
-                    <TableHead>Remarks</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
+                    <TableHead>戒名</TableHead>
+                    <TableHead>俗名</TableHead>
+                    <TableHead>檀家</TableHead>
+                    <TableHead>命日</TableHead>
+                    {activeTab === "upcoming" && <TableHead>年忌</TableHead>}
+                    <TableHead>備考</TableHead>
+                    <TableHead className="text-right">操作</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -208,13 +208,13 @@ export default function Memorial() {
                       <TableCell>
                         <div className="flex items-center space-x-2">
                           <Calendar className="w-4 h-4 text-gray-400" />
-                          <span>{format(new Date(memorial.deathDate), "MMM d, yyyy")}</span>
+                          <span>{format(new Date(memorial.deathDate), "yyyy年M月d日")}</span>
                         </div>
                       </TableCell>
                       {activeTab === "upcoming" && (
                         <TableCell>
                           <span className="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-purple-100 text-purple-800">
-                            {getAnniversaryYear(memorial.deathDate)} Year Anniversary
+                            {getAnniversaryYear(memorial.deathDate)}年忌
                           </span>
                         </TableCell>
                       )}
@@ -240,9 +240,9 @@ export default function Memorial() {
                             </AlertDialogTrigger>
                             <AlertDialogContent>
                               <AlertDialogHeader>
-                                <AlertDialogTitle>Delete Memorial Record</AlertDialogTitle>
+                                <AlertDialogTitle>過去帳記録の削除</AlertDialogTitle>
                                 <AlertDialogDescription>
-                                  Are you sure you want to delete the memorial record for {memorial.secularName} ({memorial.posthumousName})? This action cannot be undone.
+                                  {memorial.secularName}さん（{memorial.posthumousName}）の過去帳記録を削除してもよろしいですか？この操作は元に戻すことができません。
                                 </AlertDialogDescription>
                               </AlertDialogHeader>
                               <AlertDialogFooter>
