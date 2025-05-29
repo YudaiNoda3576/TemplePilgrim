@@ -31,10 +31,7 @@ function AuthenticatedApp() {
 }
 
 function AppContent() {
-  const { isAuthenticated, isLoading, user } = useAuth();
-
-  // Debug logging to understand authentication state
-  console.log("Auth state:", { isAuthenticated, isLoading, hasUser: !!user });
+  const { isAuthenticated, isLoading } = useAuth();
 
   if (isLoading) {
     return (
