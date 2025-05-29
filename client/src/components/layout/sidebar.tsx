@@ -13,6 +13,7 @@ import {
   Building,
   Menu,
   X,
+  Clock,
 } from "lucide-react";
 
 export default function Sidebar() {
@@ -22,7 +23,8 @@ export default function Sidebar() {
 
   const navigation = [
     { name: "ダッシュボード", href: "/", icon: Home },
-    { name: "お参り記録", href: "/visits", icon: Calendar },
+    { name: "予定管理", href: "/calendar", icon: Calendar },
+    { name: "お参り記録", href: "/visits", icon: Clock },
     { name: "檀家管理", href: "/parishioners", icon: Users },
     { name: "過去帳", href: "/memorial", icon: Book },
   ];

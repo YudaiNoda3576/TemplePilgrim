@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { useAuth } from "@/hooks/use-auth";
 import Login from "@/pages/login";
 import Dashboard from "@/pages/dashboard";
+import Calendar from "@/pages/calendar";
 import Visits from "@/pages/visits";
 import Parishioners from "@/pages/parishioners";
 import Memorial from "@/pages/memorial";
@@ -19,6 +20,7 @@ function AuthenticatedApp() {
       <main className="flex-1 overflow-auto lg:ml-0 pt-16 lg:pt-0">
         <Switch>
           <Route path="/" component={Dashboard} />
+          <Route path="/calendar" component={Calendar} />
           <Route path="/visits" component={Visits} />
           <Route path="/parishioners" component={Parishioners} />
           <Route path="/memorial" component={Memorial} />
