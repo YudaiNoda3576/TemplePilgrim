@@ -351,7 +351,15 @@ export default function EventForm({
         <Button type="button" variant="outline" onClick={onCancel}>
           キャンセル
         </Button>
-        <Button type="submit" disabled={mutation.isPending}>
+        <Button 
+          type="submit" 
+          disabled={mutation.isPending}
+          onClick={(e) => {
+            console.log('Submit button clicked');
+            console.log('Form state:', form.formState);
+            console.log('Form values:', form.getValues());
+          }}
+        >
           {mutation.isPending 
             ? "処理中..." 
             : (isEdit ? "更新" : "作成")
