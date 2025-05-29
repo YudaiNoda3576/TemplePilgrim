@@ -12,6 +12,7 @@ import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
 import { insertEventSchema, type InsertEvent, type EventWithRelations, type Parishioner } from "@shared/schema";
+import { z } from "zod";
 import { CalendarIcon, Clock, MapPin, Users, Building2, Heart, Wrench, Sparkles } from "lucide-react";
 
 interface EventFormProps {
@@ -56,8 +57,12 @@ export default function EventForm({
     queryKey: ['/api/parishioners'],
   });
 
+  const eventFormSchema = insertEventSchema.extend({
+    title: z.string().min(1, "タイトルは必須です"),
+  });
+
   const form = useForm<InsertEvent>({
-    resolver: zodResolver(insertEventSchema),
+    resolver: zodResolver(eventFormSchema),
     defaultValues: {
       title: initialData?.title || "",
       description: initialData?.description || "",
