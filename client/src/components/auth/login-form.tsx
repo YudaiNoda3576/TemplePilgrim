@@ -25,6 +25,16 @@ export default function LoginForm() {
 
   const onSubmit = (data: LoginRequest) => {
     login(data, {
+      onSuccess: () => {
+        toast({
+          title: "ログインしました",
+          description: "ダッシュボードにリダイレクトします",
+        });
+        // Force a small delay to ensure the auth state is updated
+        setTimeout(() => {
+          window.location.reload();
+        }, 100);
+      },
       onError: (error: any) => {
         toast({
           title: "ログインに失敗しました",
