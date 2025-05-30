@@ -9,7 +9,9 @@ import {
   insertVisitSchema, 
   insertMemorialRecordSchema,
   inviteStaffSchema,
-  insertUserSchema 
+  insertUserSchema,
+  templeRegistrationSchema,
+  userRegistrationSchema 
 } from "@shared/schema";
 import { nanoid } from "nanoid";
 
@@ -50,6 +52,62 @@ const requireAdmin = (req: AuthRequest, res: Response, next: Function) => {
 };
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Registration route
+  app.post("/api/register", async (req: Request, res: Response) => {
+    try {
+      const { temple, user } = req.body;
+      
+      // Validate temple data
+      const templeResult = templeRegistrationSchema.safeParse(temple);
+      if (!templeResult.success) {
+        return res.status(400).json({ 
+          message: "寺院情報の入力に誤りがあります",
+          errors: templeResult.error.errors 
+        });
+      }
+
+      // Validate user data
+      const userResult = userRegistrationSchema.safeParse(user);
+      if (!userResult.success) {
+        return res.status(400).json({ 
+          message: "ユーザー情報の入力に誤りがあります",
+          errors: userResult.error.errors 
+        });
+      }
+
+      // Check if email already exists
+      const existingUser = await storage.getUserByEmail(userResult.data.email);
+      if (existingUser) {
+        return res.status(400).json({ 
+          message: "このメールアドレスは既に登録されています" 
+        });
+      }
+
+      // Register temple and user
+      const result = await storage.registerTempleAndUser(
+        templeResult.data,
+        userResult.data
+      );
+
+      res.status(201).json({
+        message: "登録が完了しました",
+        temple: result.temple,
+        user: {
+          id: result.user.id,
+          email: result.user.email,
+          lastName: result.user.lastName,
+          firstName: result.user.firstName,
+          role: result.user.role
+        }
+      });
+    } catch (error) {
+      console.error("Registration error:", error);
+      res.status(500).json({ 
+        message: "登録中にエラーが発生しました。しばらく経ってから再度お試しください。" 
+      });
+    }
+  });
+
   // Authentication routes
   app.post("/api/auth/login", async (req: Request, res: Response) => {
     try {
@@ -75,7 +133,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         token,
         user: {
           id: user.id,
-          name: user.name,
+          lastName: user.lastName,
+          firstName: user.firstName,
           email: user.email,
           role: user.role,
         },
@@ -94,7 +153,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       res.json({
         id: user.id,
-        name: user.name,
+        lastName: user.lastName,
+        firstName: user.firstName,
         email: user.email,
         role: user.role,
       });
