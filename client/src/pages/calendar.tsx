@@ -435,9 +435,9 @@ export default function Calendar() {
                   </div>
                 </div>
 
-                {/* Day Time Grid */}
-                <div className="grid grid-cols-2 gap-4">
-                  {/* Time Column */}
+                {/* Day Time Grid - Desktop and Mobile Layouts */}
+                <div className="hidden lg:grid lg:grid-cols-2 lg:gap-4">
+                  {/* Time Column - Desktop */}
                   <div className="space-y-12 pr-4">
                     {Array.from({ length: 24 }, (_, hour) => (
                       <div key={hour} className="h-12 flex items-start justify-end text-sm text-gray-500 border-r">
@@ -446,7 +446,7 @@ export default function Calendar() {
                     ))}
                   </div>
 
-                  {/* Day Column */}
+                  {/* Day Column - Desktop */}
                   <div className="relative">
                     {/* Hour Lines */}
                     {Array.from({ length: 24 }, (_, hour) => (
@@ -469,7 +469,7 @@ export default function Calendar() {
                       </div>
                     )}
                     
-                    {/* Events */}
+                    {/* Events - Desktop */}
                     {getEventsForDay(currentDate).map((event, index) => {
                       const startTime = new Date(event.startTime);
                       const endTime = new Date(event.endTime);
@@ -519,7 +519,7 @@ export default function Calendar() {
                       );
                     })}
 
-                    {/* No Events Message */}
+                    {/* No Events Message - Desktop */}
                     {getEventsForDay(currentDate).length === 0 && (
                       <div className="absolute inset-0 flex items-center justify-center">
                         <div className="text-center text-gray-400">
@@ -529,6 +529,72 @@ export default function Calendar() {
                       </div>
                     )}
                   </div>
+                </div>
+
+                {/* Mobile Layout */}
+                <div className="lg:hidden">
+                  {getEventsForDay(currentDate).length === 0 ? (
+                    <div className="text-center py-12 text-gray-400">
+                      <CalendarIcon className="w-12 h-12 mx-auto mb-4" />
+                      <h3 className="text-lg font-medium text-gray-900 mb-2">予定がありません</h3>
+                      <p className="text-sm">この日は予定がありません</p>
+                    </div>
+                  ) : (
+                    <div className="space-y-3">
+                      {getEventsForDay(currentDate)
+                        .sort((a, b) => new Date(a.startTime).getTime() - new Date(b.startTime).getTime())
+                        .map((event) => {
+                          const startTime = new Date(event.startTime);
+                          const endTime = new Date(event.endTime);
+                          
+                          return (
+                            <div
+                              key={event.id}
+                              className="border rounded-lg p-4 bg-white shadow-sm hover:shadow-md transition-shadow cursor-pointer"
+                              onClick={() => handleEdit(event)}
+                            >
+                              <div className="flex items-start justify-between mb-2">
+                                <div className="flex items-center space-x-2">
+                                  <div className={`w-3 h-3 rounded-full ${getEventTypeColor(event.eventType)}`}></div>
+                                  <span className="font-medium text-gray-900">{event.title}</span>
+                                </div>
+                                <Badge variant="outline" className="text-xs">
+                                  {getEventTypeIcon(event.eventType)}
+                                  <span className="ml-1">{getEventTypeLabel(event.eventType)}</span>
+                                </Badge>
+                              </div>
+                              
+                              <div className="space-y-2 text-sm text-gray-600">
+                                <div className="flex items-center">
+                                  <Clock className="w-4 h-4 mr-2" />
+                                  {format(startTime, "HH:mm")} - {format(endTime, "HH:mm")}
+                                </div>
+                                
+                                {event.location && (
+                                  <div className="flex items-center">
+                                    <MapPin className="w-4 h-4 mr-2" />
+                                    {event.location}
+                                  </div>
+                                )}
+                                
+                                {event.parishioner && (
+                                  <div className="flex items-center">
+                                    <User className="w-4 h-4 mr-2" />
+                                    {event.parishioner.name}
+                                  </div>
+                                )}
+                                
+                                {event.description && (
+                                  <div className="mt-2 text-gray-500 text-xs">
+                                    {event.description}
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                          );
+                        })}
+                    </div>
+                  )}
                 </div>
               </div>
             )}
