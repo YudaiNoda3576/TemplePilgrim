@@ -122,9 +122,19 @@ export default function Calendar() {
     }
   };
 
+  const navigateDay = (direction: "prev" | "next") => {
+    if (direction === "prev") {
+      setCurrentDate(addDays(currentDate, -1));
+    } else {
+      setCurrentDate(addDays(currentDate, 1));
+    }
+  };
+
   const navigate = (direction: "prev" | "next") => {
     if (view === "week") {
       navigateWeek(direction);
+    } else if (view === "day") {
+      navigateDay(direction);
     } else {
       navigateMonth(direction);
     }
@@ -231,6 +241,8 @@ export default function Calendar() {
                   <h3 className="text-lg font-semibold">
                     {view === "week" 
                       ? `${format(weekViewDays[0], "yyyy年M月d日", { locale: ja })} - ${format(weekViewDays[6], "M月d日", { locale: ja })}`
+                      : view === "day"
+                      ? format(currentDate, "yyyy年M月d日(EEE)", { locale: ja })
                       : format(currentDate, "yyyy年M月", { locale: ja })
                     }
                   </h3>
@@ -400,6 +412,123 @@ export default function Calendar() {
                       </div>
                     );
                   })}
+                </div>
+              </div>
+            )}
+
+            {view === "day" && (
+              <div className="space-y-4">
+                {/* Day View Header */}
+                <div className="border-b pb-4">
+                  <div className="text-center">
+                    <div className="text-sm text-gray-500 uppercase mb-1">
+                      {format(currentDate, "EEE", { locale: ja })}
+                    </div>
+                    <div className={`text-3xl font-bold ${
+                      isSameDay(currentDate, today) ? "text-blue-600" : "text-gray-900"
+                    }`}>
+                      {format(currentDate, "d")}
+                    </div>
+                    <div className="text-sm text-gray-500 mt-1">
+                      {format(currentDate, "yyyy年M月", { locale: ja })}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Day Time Grid */}
+                <div className="grid grid-cols-2 gap-4">
+                  {/* Time Column */}
+                  <div className="space-y-12 pr-4">
+                    {Array.from({ length: 24 }, (_, hour) => (
+                      <div key={hour} className="h-12 flex items-start justify-end text-sm text-gray-500 border-r">
+                        {hour === 0 ? "午前 12:00" : hour < 12 ? `午前 ${hour}:00` : hour === 12 ? "午後 12:00" : `午後 ${hour - 12}:00`}
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Day Column */}
+                  <div className="relative">
+                    {/* Hour Lines */}
+                    {Array.from({ length: 24 }, (_, hour) => (
+                      <div
+                        key={hour}
+                        className="h-12 border-t border-gray-100 hover:bg-gray-50 cursor-pointer transition-colors"
+                      />
+                    ))}
+                    
+                    {/* Current Time Indicator */}
+                    {isSameDay(currentDate, today) && (
+                      <div
+                        className="absolute left-0 right-0 flex items-center z-20"
+                        style={{
+                          top: `${(today.getHours() + today.getMinutes() / 60) * 48}px`,
+                        }}
+                      >
+                        <div className="w-3 h-3 bg-red-500 rounded-full -ml-1.5"></div>
+                        <div className="flex-1 h-0.5 bg-red-500"></div>
+                      </div>
+                    )}
+                    
+                    {/* Events */}
+                    {getEventsForDay(currentDate).map((event, index) => {
+                      const startTime = new Date(event.startTime);
+                      const endTime = new Date(event.endTime);
+                      const startHour = startTime.getHours();
+                      const startMinute = startTime.getMinutes();
+                      const duration = (endTime.getTime() - startTime.getTime()) / (1000 * 60 * 60); // hours
+                      
+                      const topPosition = (startHour + startMinute / 60) * 48; // 48px per hour
+                      const height = Math.max(duration * 48, 24); // minimum 24px height
+                      
+                      return (
+                        <div
+                          key={event.id}
+                          className={`absolute left-2 right-2 ${getEventTypeColor(event.eventType)} text-white rounded-lg p-3 cursor-pointer hover:opacity-90 z-10 shadow-sm`}
+                          style={{
+                            top: `${topPosition}px`,
+                            height: `${height}px`,
+                            marginLeft: `${index * 12}px`, // offset multiple events
+                            width: `calc(100% - ${index * 12}px - 16px)`
+                          }}
+                          onClick={() => handleEdit(event)}
+                        >
+                          <div className="font-semibold text-sm mb-1">
+                            {event.title}
+                          </div>
+                          <div className="text-xs opacity-90 mb-1">
+                            {format(startTime, "HH:mm")} - {format(endTime, "HH:mm")}
+                          </div>
+                          {event.location && (
+                            <div className="text-xs opacity-80 flex items-center">
+                              <MapPin className="w-3 h-3 mr-1" />
+                              {event.location}
+                            </div>
+                          )}
+                          {event.parishioner && (
+                            <div className="text-xs opacity-80 flex items-center mt-1">
+                              <User className="w-3 h-3 mr-1" />
+                              {event.parishioner.name}
+                            </div>
+                          )}
+                          {event.description && height > 80 && (
+                            <div className="text-xs opacity-75 mt-2 line-clamp-2">
+                              {event.description}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+
+                    {/* No Events Message */}
+                    {getEventsForDay(currentDate).length === 0 && (
+                      <div className="absolute inset-0 flex items-center justify-center">
+                        <div className="text-center text-gray-400">
+                          <CalendarIcon className="w-12 h-12 mx-auto mb-2" />
+                          <p className="text-sm">この日は予定がありません</p>
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
             )}
