@@ -1,10 +1,31 @@
-import { pgTable, text, serial, integer, boolean, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, boolean, timestamp, varchar } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
+import { relations } from "drizzle-orm";
+
+// 寺院テーブル
+export const temples = pgTable("temples", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  sect: text("sect").notNull(), // 宗派
+  postalCode: varchar("postal_code", { length: 8 }).notNull(),
+  prefecture: text("prefecture").notNull(), // 都道府県
+  city: text("city").notNull(), // 市区町村
+  phoneNumber: text("phone_number").notNull(),
+  mobileNumber: text("mobile_number").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
 
 export const users = pgTable("users", {
   id: serial("id").primaryKey(),
-  name: text("name").notNull(),
+  templeId: integer("temple_id").references(() => temples.id).notNull(),
+  lastName: text("last_name").notNull(), // 苗字
+  lastNameKana: text("last_name_kana").notNull(), // 苗字かな
+  firstName: text("first_name").notNull(), // 名前
+  firstNameKana: text("first_name_kana").notNull(), // 名前かな
+  age: integer("age").notNull(),
+  gender: text("gender").notNull(), // "male" or "female"
   email: text("email").notNull().unique(),
   password: text("password").notNull(),
   role: text("role").notNull().default("staff"), // "admin" or "staff"
@@ -12,10 +33,12 @@ export const users = pgTable("users", {
   inviteToken: text("invite_token"),
   inviteExpires: timestamp("invite_expires"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
 export const parishioners = pgTable("parishioners", {
   id: serial("id").primaryKey(),
+  templeId: integer("temple_id").references(() => temples.id).notNull(),
   name: text("name").notNull(),
   address: text("address"),
   phoneNumber: text("phone_number"),
@@ -61,15 +84,44 @@ export const events = pgTable("events", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
+// Relations
+export const templesRelations = relations(temples, ({ many }) => ({
+  users: many(users),
+  parishioners: many(parishioners),
+}));
+
+export const usersRelations = relations(users, ({ one }) => ({
+  temple: one(temples, {
+    fields: [users.templeId],
+    references: [temples.id],
+  }),
+}));
+
+export const parishionersRelations = relations(parishioners, ({ one }) => ({
+  temple: one(temples, {
+    fields: [parishioners.templeId],
+    references: [temples.id],
+  }),
+}));
+
 // Insert schemas
+export const insertTempleSchema = createInsertSchema(temples).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 export const insertUserSchema = createInsertSchema(users).omit({
   id: true,
   createdAt: true,
+  updatedAt: true,
+  templeId: true,
 });
 
 export const insertParishionerSchema = createInsertSchema(parishioners).omit({
   id: true,
   createdAt: true,
+  templeId: true,
 });
 
 export const insertVisitSchema = createInsertSchema(visits).omit({
@@ -88,6 +140,28 @@ export const insertEventSchema = createInsertSchema(events).omit({
   updatedAt: true,
 });
 
+// Registration schemas
+export const templeRegistrationSchema = z.object({
+  templeName: z.string().min(1, "寺院名は必須です"),
+  sect: z.string().min(1, "宗派は必須です"),
+  postalCode: z.string().regex(/^\d{3}-?\d{4}$/, "正しい郵便番号を入力してください"),
+  prefecture: z.string().min(1, "都道府県は必須です"),
+  city: z.string().min(1, "市区町村は必須です"),
+  phoneNumber: z.string().min(1, "電話番号は必須です"),
+  mobileNumber: z.string().min(1, "携帯電話番号は必須です"),
+});
+
+export const userRegistrationSchema = z.object({
+  lastName: z.string().min(1, "苗字は必須です"),
+  lastNameKana: z.string().min(1, "苗字かなは必須です"),
+  firstName: z.string().min(1, "名前は必須です"),
+  firstNameKana: z.string().min(1, "名前かなは必須です"),
+  age: z.number().min(1, "年齢は必須です").max(150, "正しい年齢を入力してください"),
+  gender: z.enum(["male", "female"], { required_error: "性別は必須です" }),
+  email: z.string().email("正しいメールアドレスを入力してください"),
+  password: z.string().min(6, "パスワードは6文字以上で入力してください"),
+});
+
 // Login schema
 export const loginSchema = z.object({
   email: z.string().email(),
@@ -102,6 +176,8 @@ export const inviteStaffSchema = z.object({
 });
 
 // Types
+export type Temple = typeof temples.$inferSelect;
+export type InsertTemple = z.infer<typeof insertTempleSchema>;
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type Parishioner = typeof parishioners.$inferSelect;
@@ -114,6 +190,8 @@ export type Event = typeof events.$inferSelect;
 export type InsertEvent = z.infer<typeof insertEventSchema>;
 export type LoginRequest = z.infer<typeof loginSchema>;
 export type InviteStaffRequest = z.infer<typeof inviteStaffSchema>;
+export type TempleRegistration = z.infer<typeof templeRegistrationSchema>;
+export type UserRegistration = z.infer<typeof userRegistrationSchema>;
 
 // Extended types with relations
 export type VisitWithRelations = Visit & {
