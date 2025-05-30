@@ -1,14 +1,25 @@
 import bcrypt from "bcrypt";
 import { 
-  users, parishioners, visits, memorialRecords, events,
+  temples, users, parishioners, visits, memorialRecords, events,
+  type Temple, type InsertTemple,
   type User, type InsertUser, 
   type Parishioner, type InsertParishioner,
   type Visit, type InsertVisit, type VisitWithRelations,
   type MemorialRecord, type InsertMemorialRecord, type MemorialRecordWithParishioner,
-  type Event, type InsertEvent, type EventWithRelations
+  type Event, type InsertEvent, type EventWithRelations,
+  type TempleRegistration, type UserRegistration
 } from "@shared/schema";
+import { db } from "./db";
+import { eq } from "drizzle-orm";
 
 export interface IStorage {
+  // Registration methods
+  registerTempleAndUser(temple: TempleRegistration, user: UserRegistration): Promise<{ temple: Temple; user: User }>;
+  
+  // Temple methods
+  getTemple(id: number): Promise<Temple | undefined>;
+  createTemple(temple: InsertTemple): Promise<Temple>;
+  
   // User methods
   getUser(id: number): Promise<User | undefined>;
   getUserByEmail(email: string): Promise<User | undefined>;
@@ -53,6 +64,224 @@ export interface IStorage {
   updateEvent(id: number, updates: Partial<InsertEvent>): Promise<Event | undefined>;
   deleteEvent(id: number): Promise<boolean>;
   getUpcomingEvents(limit?: number): Promise<EventWithRelations[]>;
+}
+
+export class DatabaseStorage implements IStorage {
+  // Registration methods
+  async registerTempleAndUser(templeData: TempleRegistration, userData: UserRegistration): Promise<{ temple: Temple; user: User }> {
+    // Create temple first
+    const [temple] = await db
+      .insert(temples)
+      .values({
+        name: templeData.templeName,
+        sect: templeData.sect,
+        postalCode: templeData.postalCode,
+        prefecture: templeData.prefecture,
+        city: templeData.city,
+        phoneNumber: templeData.phoneNumber,
+        mobileNumber: templeData.mobileNumber,
+      })
+      .returning();
+
+    // Hash password
+    const hashedPassword = await bcrypt.hash(userData.password, 10);
+
+    // Create admin user for the temple
+    const [user] = await db
+      .insert(users)
+      .values({
+        templeId: temple.id,
+        lastName: userData.lastName,
+        lastNameKana: userData.lastNameKana,
+        firstName: userData.firstName,
+        firstNameKana: userData.firstNameKana,
+        age: userData.age,
+        gender: userData.gender,
+        email: userData.email,
+        password: hashedPassword,
+        role: "admin",
+      })
+      .returning();
+
+    return { temple, user };
+  }
+
+  // Temple methods
+  async getTemple(id: number): Promise<Temple | undefined> {
+    const [temple] = await db.select().from(temples).where(eq(temples.id, id));
+    return temple;
+  }
+
+  async createTemple(templeData: InsertTemple): Promise<Temple> {
+    const [temple] = await db.insert(temples).values(templeData).returning();
+    return temple;
+  }
+
+  // User methods
+  async getUser(id: number): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user;
+  }
+
+  async getUserByEmail(email: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.email, email));
+    return user;
+  }
+
+  async createUser(userData: InsertUser): Promise<User> {
+    const [user] = await db.insert(users).values(userData).returning();
+    return user;
+  }
+
+  async updateUser(id: number, updates: Partial<InsertUser>): Promise<User | undefined> {
+    const [user] = await db.update(users).set(updates).where(eq(users.id, id)).returning();
+    return user;
+  }
+
+  async deleteUser(id: number): Promise<boolean> {
+    const result = await db.delete(users).where(eq(users.id, id));
+    return result.rowCount > 0;
+  }
+
+  async getAllStaff(): Promise<User[]> {
+    return await db.select().from(users);
+  }
+
+  // Parishioner methods - Placeholder implementations
+  async getParishioner(id: number): Promise<Parishioner | undefined> {
+    const [parishioner] = await db.select().from(parishioners).where(eq(parishioners.id, id));
+    return parishioner;
+  }
+
+  async getAllParishioners(): Promise<Parishioner[]> {
+    return await db.select().from(parishioners);
+  }
+
+  async createParishioner(parishionerData: InsertParishioner): Promise<Parishioner> {
+    const [parishioner] = await db.insert(parishioners).values(parishionerData).returning();
+    return parishioner;
+  }
+
+  async updateParishioner(id: number, updates: Partial<InsertParishioner>): Promise<Parishioner | undefined> {
+    const [parishioner] = await db.update(parishioners).set(updates).where(eq(parishioners.id, id)).returning();
+    return parishioner;
+  }
+
+  async deleteParishioner(id: number): Promise<boolean> {
+    const result = await db.delete(parishioners).where(eq(parishioners.id, id));
+    return result.rowCount > 0;
+  }
+
+  async searchParishioners(query: string): Promise<Parishioner[]> {
+    return await db.select().from(parishioners);
+  }
+
+  // Visit methods - Placeholder implementations
+  async getVisit(id: number): Promise<Visit | undefined> {
+    const [visit] = await db.select().from(visits).where(eq(visits.id, id));
+    return visit;
+  }
+
+  async getAllVisits(): Promise<VisitWithRelations[]> {
+    return [];
+  }
+
+  async getVisitsByParishioner(parishionerId: number): Promise<VisitWithRelations[]> {
+    return [];
+  }
+
+  async getVisitsByStaff(staffId: number): Promise<VisitWithRelations[]> {
+    return [];
+  }
+
+  async createVisit(visitData: InsertVisit): Promise<Visit> {
+    const [visit] = await db.insert(visits).values(visitData).returning();
+    return visit;
+  }
+
+  async updateVisit(id: number, updates: Partial<InsertVisit>): Promise<Visit | undefined> {
+    const [visit] = await db.update(visits).set(updates).where(eq(visits.id, id)).returning();
+    return visit;
+  }
+
+  async deleteVisit(id: number): Promise<boolean> {
+    const result = await db.delete(visits).where(eq(visits.id, id));
+    return result.rowCount > 0;
+  }
+
+  async getRecentVisits(limit: number = 10): Promise<VisitWithRelations[]> {
+    return [];
+  }
+
+  // Memorial record methods - Placeholder implementations
+  async getMemorialRecord(id: number): Promise<MemorialRecord | undefined> {
+    const [record] = await db.select().from(memorialRecords).where(eq(memorialRecords.id, id));
+    return record;
+  }
+
+  async getAllMemorialRecords(): Promise<MemorialRecordWithParishioner[]> {
+    return [];
+  }
+
+  async getMemorialRecordsByParishioner(parishionerId: number): Promise<MemorialRecord[]> {
+    return [];
+  }
+
+  async createMemorialRecord(recordData: InsertMemorialRecord): Promise<MemorialRecord> {
+    const [record] = await db.insert(memorialRecords).values(recordData).returning();
+    return record;
+  }
+
+  async updateMemorialRecord(id: number, updates: Partial<InsertMemorialRecord>): Promise<MemorialRecord | undefined> {
+    const [record] = await db.update(memorialRecords).set(updates).where(eq(memorialRecords.id, id)).returning();
+    return record;
+  }
+
+  async deleteMemorialRecord(id: number): Promise<boolean> {
+    const result = await db.delete(memorialRecords).where(eq(memorialRecords.id, id));
+    return result.rowCount > 0;
+  }
+
+  async getUpcomingMemorialDates(): Promise<MemorialRecordWithParishioner[]> {
+    return [];
+  }
+
+  // Event methods - Placeholder implementations
+  async getEvent(id: number): Promise<Event | undefined> {
+    const [event] = await db.select().from(events).where(eq(events.id, id));
+    return event;
+  }
+
+  async getAllEvents(): Promise<EventWithRelations[]> {
+    return [];
+  }
+
+  async getEventsByDateRange(startDate: Date, endDate: Date): Promise<EventWithRelations[]> {
+    return [];
+  }
+
+  async getEventsByMonth(year: number, month: number): Promise<EventWithRelations[]> {
+    return [];
+  }
+
+  async createEvent(eventData: InsertEvent): Promise<Event> {
+    const [event] = await db.insert(events).values(eventData).returning();
+    return event;
+  }
+
+  async updateEvent(id: number, updates: Partial<InsertEvent>): Promise<Event | undefined> {
+    const [event] = await db.update(events).set(updates).where(eq(events.id, id)).returning();
+    return event;
+  }
+
+  async deleteEvent(id: number): Promise<boolean> {
+    const result = await db.delete(events).where(eq(events.id, id));
+    return result.rowCount > 0;
+  }
+
+  async getUpcomingEvents(limit: number = 10): Promise<EventWithRelations[]> {
+    return [];
+  }
 }
 
 export class MemStorage implements IStorage {
@@ -366,4 +595,4 @@ export class MemStorage implements IStorage {
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();
