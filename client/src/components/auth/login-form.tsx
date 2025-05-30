@@ -9,6 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
 import { Building, Eye, EyeOff } from "lucide-react";
+import { Link } from "wouter";
 
 export default function LoginForm() {
   const [showPassword, setShowPassword] = useState(false);
@@ -125,10 +126,13 @@ export default function LoginForm() {
               </Button>
             </form>
 
-            {/* Default Credentials */}
+            {/* Sign Up Link */}
             <div className="mt-6 pt-6 border-t border-gray-200 text-center">
               <p className="text-sm text-gray-600">
-                デフォルトログイン: admin@temple.org / admin123
+                初めてご利用の方は{" "}
+                <Link href="/register" className="font-medium text-temple-blue hover:text-blue-700">
+                  新規登録
+                </Link>
               </p>
             </div>
           </CardContent>
