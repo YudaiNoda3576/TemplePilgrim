@@ -324,8 +324,8 @@ export default function Calendar() {
 
             {view === "week" && (
               <div className="space-y-4">
-                {/* Week View Header */}
-                <div className="grid grid-cols-8 gap-1 border-b">
+                {/* Week View Header - Desktop */}
+                <div className="hidden lg:grid lg:grid-cols-8 gap-1 border-b">
                   <div className="p-3 text-sm font-medium text-gray-500"></div>
                   {weekViewDays.map((day) => {
                     const isToday = isSameDay(day, today);
@@ -344,8 +344,8 @@ export default function Calendar() {
                   })}
                 </div>
 
-                {/* Time Grid */}
-                <div className="grid grid-cols-8 gap-1">
+                {/* Time Grid - Desktop */}
+                <div className="hidden lg:grid lg:grid-cols-8 gap-1">
                   {/* Time Column */}
                   <div className="space-y-12">
                     {Array.from({ length: 24 }, (_, hour) => (
@@ -409,6 +409,93 @@ export default function Calendar() {
                             </div>
                           );
                         })}
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Week View Mobile Layout */}
+                <div className="lg:hidden space-y-4">
+                  {weekViewDays.map((day) => {
+                    const dayEvents = getEventsForDay(day);
+                    const isToday = isSameDay(day, today);
+                    
+                    return (
+                      <div key={day.toString()} className={`border rounded-lg overflow-hidden ${isToday ? 'border-blue-300 bg-blue-50/30' : 'border-gray-200'}`}>
+                        {/* Day Header */}
+                        <div className={`p-3 border-b ${isToday ? 'bg-blue-100' : 'bg-gray-50'}`}>
+                          <div className="flex items-center justify-between">
+                            <div>
+                              <div className="text-sm font-medium text-gray-900">
+                                {format(day, "EEE", { locale: ja })}
+                              </div>
+                              <div className={`text-lg font-bold ${isToday ? 'text-blue-600' : 'text-gray-900'}`}>
+                                {format(day, "M月d日", { locale: ja })}
+                              </div>
+                            </div>
+                            {isToday && (
+                              <Badge variant="secondary" className="bg-blue-100 text-blue-700">
+                                今日
+                              </Badge>
+                            )}
+                          </div>
+                        </div>
+
+                        {/* Day Events */}
+                        <div className="p-3">
+                          {dayEvents.length === 0 ? (
+                            <p className="text-sm text-gray-500 text-center py-4">予定なし</p>
+                          ) : (
+                            <div className="space-y-2">
+                              {dayEvents
+                                .sort((a, b) => new Date(a.startTime).getTime() - new Date(b.startTime).getTime())
+                                .map((event) => {
+                                  const startTime = new Date(event.startTime);
+                                  const endTime = new Date(event.endTime);
+                                  
+                                  return (
+                                    <div
+                                      key={event.id}
+                                      className="border rounded-lg p-3 bg-white shadow-sm hover:shadow-md transition-shadow cursor-pointer"
+                                      onClick={() => handleEdit(event)}
+                                    >
+                                      <div className="flex items-start justify-between mb-2">
+                                        <div className="flex items-center space-x-2">
+                                          <div className={`w-3 h-3 rounded-full ${getEventTypeColor(event.eventType)}`}></div>
+                                          <span className="font-medium text-gray-900 text-sm">{event.title}</span>
+                                        </div>
+                                        <Badge variant="outline" className="text-xs">
+                                          {getEventTypeIcon(event.eventType)}
+                                          <span className="ml-1">{getEventTypeLabel(event.eventType)}</span>
+                                        </Badge>
+                                      </div>
+                                      
+                                      <div className="text-xs text-gray-600 space-y-1">
+                                        <div className="flex items-center">
+                                          <Clock className="w-3 h-3 mr-1" />
+                                          {format(startTime, "HH:mm")} - {format(endTime, "HH:mm")}
+                                        </div>
+                                        
+                                        {event.location && (
+                                          <div className="flex items-center">
+                                            <MapPin className="w-3 h-3 mr-1" />
+                                            {event.location}
+                                          </div>
+                                        )}
+                                        
+                                        {event.parishioner && (
+                                          <div className="flex items-center">
+                                            <User className="w-3 h-3 mr-1" />
+                                            {event.parishioner.name}
+                                          </div>
+                                        )}
+                                      </div>
+                                    </div>
+                                  );
+                                })}
+                            </div>
+                          )}
+                        </div>
                       </div>
                     );
                   })}
