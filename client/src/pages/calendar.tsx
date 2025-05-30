@@ -9,7 +9,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import EventForm from "@/components/calendar/event-form";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { format, startOfMonth, endOfMonth, startOfWeek, endOfWeek, addDays, isSameMonth, isSameDay, addMonths, subMonths } from "date-fns";
+import { format, startOfMonth, endOfMonth, startOfWeek, endOfWeek, addDays, isSameMonth, isSameDay, addMonths, subMonths, addWeeks, subWeeks, startOfDay } from "date-fns";
 import { ja } from "date-fns/locale";
 import { 
   Plus, 
@@ -114,6 +114,22 @@ export default function Calendar() {
     }
   };
 
+  const navigateWeek = (direction: "prev" | "next") => {
+    if (direction === "prev") {
+      setCurrentDate(subWeeks(currentDate, 1));
+    } else {
+      setCurrentDate(addWeeks(currentDate, 1));
+    }
+  };
+
+  const navigate = (direction: "prev" | "next") => {
+    if (view === "week") {
+      navigateWeek(direction);
+    } else {
+      navigateMonth(direction);
+    }
+  };
+
   const getDaysInMonth = () => {
     const monthStart = startOfMonth(currentDate);
     const monthEnd = endOfMonth(currentDate);
@@ -131,6 +147,17 @@ export default function Calendar() {
     return days;
   };
 
+  const getWeekDays = () => {
+    const startDate = startOfWeek(currentDate, { weekStartsOn: 1 }); // 月曜日始まり
+    const days = [];
+    
+    for (let i = 0; i < 7; i++) {
+      days.push(addDays(startDate, i));
+    }
+    
+    return days;
+  };
+
   const getEventsForDay = (day: Date) => {
     return events.filter(event => {
       const eventDate = new Date(event.startTime);
@@ -141,6 +168,8 @@ export default function Calendar() {
   const today = new Date();
   const days = getDaysInMonth();
   const weekDays = ["日", "月", "火", "水", "木", "金", "土"];
+  const weekDaysForWeekView = ["月", "火", "水", "木", "金", "土", "日"];
+  const weekViewDays = getWeekDays();
 
   return (
     <div className="p-3 lg:p-6">
@@ -188,19 +217,22 @@ export default function Calendar() {
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => navigateMonth("prev")}
+                    onClick={() => navigate("prev")}
                   >
                     <ChevronLeft className="w-4 h-4" />
                   </Button>
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => navigateMonth("next")}
+                    onClick={() => navigate("next")}
                   >
                     <ChevronRight className="w-4 h-4" />
                   </Button>
                   <h3 className="text-lg font-semibold">
-                    {format(currentDate, "yyyy年M月", { locale: ja })}
+                    {view === "week" 
+                      ? `${format(weekViewDays[0], "yyyy年M月d日", { locale: ja })} - ${format(weekViewDays[6], "M月d日", { locale: ja })}`
+                      : format(currentDate, "yyyy年M月", { locale: ja })
+                    }
                   </h3>
                 </div>
                 <Button
@@ -271,6 +303,100 @@ export default function Calendar() {
                             </div>
                           )}
                         </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {view === "week" && (
+              <div className="space-y-4">
+                {/* Week View Header */}
+                <div className="grid grid-cols-8 gap-1 border-b">
+                  <div className="p-3 text-sm font-medium text-gray-500"></div>
+                  {weekViewDays.map((day) => {
+                    const isToday = isSameDay(day, today);
+                    return (
+                      <div key={day.toString()} className={`p-3 text-center ${isToday ? 'bg-blue-50' : ''}`}>
+                        <div className="text-xs text-gray-500 uppercase">
+                          {format(day, "EEE", { locale: ja })}
+                        </div>
+                        <div className={`text-lg font-semibold mt-1 ${
+                          isToday ? "text-blue-600 bg-blue-600 text-white rounded-full w-8 h-8 flex items-center justify-center mx-auto" : "text-gray-900"
+                        }`}>
+                          {format(day, "d")}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Time Grid */}
+                <div className="grid grid-cols-8 gap-1">
+                  {/* Time Column */}
+                  <div className="space-y-12">
+                    {Array.from({ length: 24 }, (_, hour) => (
+                      <div key={hour} className="h-12 flex items-start justify-end pr-2 text-xs text-gray-500">
+                        {hour === 0 ? "" : `${hour}:00`}
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Day Columns */}
+                  {weekViewDays.map((day) => {
+                    const dayEvents = getEventsForDay(day);
+                    const isToday = isSameDay(day, today);
+                    
+                    return (
+                      <div key={day.toString()} className={`relative ${isToday ? 'bg-blue-50/30' : ''}`}>
+                        {/* Hour Lines */}
+                        {Array.from({ length: 24 }, (_, hour) => (
+                          <div
+                            key={hour}
+                            className="h-12 border-t border-gray-100 hover:bg-gray-50 cursor-pointer transition-colors"
+                          />
+                        ))}
+                        
+                        {/* Events */}
+                        {dayEvents.map((event, index) => {
+                          const startTime = new Date(event.startTime);
+                          const endTime = new Date(event.endTime);
+                          const startHour = startTime.getHours();
+                          const startMinute = startTime.getMinutes();
+                          const duration = (endTime.getTime() - startTime.getTime()) / (1000 * 60 * 60); // hours
+                          
+                          const topPosition = (startHour + startMinute / 60) * 48; // 48px per hour
+                          const height = Math.max(duration * 48, 24); // minimum 24px height
+                          
+                          return (
+                            <div
+                              key={event.id}
+                              className={`absolute left-1 right-1 ${getEventTypeColor(event.eventType)} text-white rounded p-1 cursor-pointer hover:opacity-90 z-10 text-xs`}
+                              style={{
+                                top: `${topPosition}px`,
+                                height: `${height}px`,
+                                marginLeft: `${index * 8}px`, // offset multiple events
+                                width: `calc(100% - ${index * 8}px)`
+                              }}
+                              onClick={() => handleEdit(event)}
+                            >
+                              <div className="font-medium truncate">
+                                {event.title}
+                              </div>
+                              {height > 32 && (
+                                <div className="text-xs opacity-90 truncate">
+                                  {format(startTime, "HH:mm")} - {format(endTime, "HH:mm")}
+                                </div>
+                              )}
+                              {height > 48 && event.location && (
+                                <div className="text-xs opacity-80 truncate">
+                                  {event.location}
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })}
                       </div>
                     );
                   })}
