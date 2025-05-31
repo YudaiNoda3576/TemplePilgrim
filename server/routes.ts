@@ -111,16 +111,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Authentication routes
   app.post("/api/auth/login", async (req: Request, res: Response) => {
     try {
-      const { email, password } = loginSchema.parse(req.body);
+      console.log("Login request body:", req.body);
+      
+      const parseResult = loginSchema.safeParse(req.body);
+      if (!parseResult.success) {
+        console.log("Login validation errors:", parseResult.error.errors);
+        return res.status(400).json({ 
+          message: "入力データに誤りがあります",
+          errors: parseResult.error.errors 
+        });
+      }
+
+      const { email, password } = parseResult.data;
       
       const user = await storage.getUserByEmail(email);
-      if (!user || !user.isActive) {
-        return res.status(401).json({ message: "Invalid credentials" });
+      if (!user) {
+        return res.status(401).json({ message: "メールアドレスまたはパスワードが正しくありません" });
+      }
+
+      if (!user.isActive) {
+        return res.status(401).json({ message: "アカウントが無効になっています" });
       }
 
       const isValidPassword = await bcrypt.compare(password, user.password);
       if (!isValidPassword) {
-        return res.status(401).json({ message: "Invalid credentials" });
+        return res.status(401).json({ message: "メールアドレスまたはパスワードが正しくありません" });
       }
 
       const token = jwt.sign(
@@ -140,7 +155,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         },
       });
     } catch (error) {
-      res.status(400).json({ message: "Invalid request data" });
+      console.error("Login error:", error);
+      res.status(500).json({ message: "ログイン処理中にエラーが発生しました" });
     }
   });
 
