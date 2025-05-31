@@ -63,11 +63,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Registration route
   app.post("/api/register", async (req: Request, res: Response) => {
     try {
+      console.log("Registration request received:", JSON.stringify(req.body, null, 2));
       const { temple, user } = req.body;
       
       // Validate temple data
       const templeResult = templeRegistrationSchema.safeParse(temple);
       if (!templeResult.success) {
+        console.log("Temple validation errors:", templeResult.error.errors);
         return res.status(400).json({ 
           message: "寺院情報の入力に誤りがあります",
           errors: templeResult.error.errors 
@@ -77,25 +79,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Validate user data
       const userResult = userRegistrationSchema.safeParse(user);
       if (!userResult.success) {
+        console.log("User validation errors:", userResult.error.errors);
         return res.status(400).json({ 
           message: "ユーザー情報の入力に誤りがあります",
           errors: userResult.error.errors 
         });
       }
 
+      console.log("Validation passed, checking existing user...");
+      
       // Check if email already exists
       const existingUser = await storage.getUserByEmail(userResult.data.email);
       if (existingUser) {
+        console.log("User already exists:", userResult.data.email);
         return res.status(400).json({ 
           message: "このメールアドレスは既に登録されています" 
         });
       }
 
+      console.log("Creating temple and user...");
+      
       // Register temple and user
       const result = await storage.registerTempleAndUser(
         templeResult.data,
         userResult.data
       );
+
+      console.log("Registration successful:", {
+        templeId: result.temple.id,
+        userId: result.user.id
+      });
 
       res.status(201).json({
         message: "登録が完了しました",
