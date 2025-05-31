@@ -33,12 +33,20 @@ const authenticateToken = async (req: AuthRequest, res: Response, next: Function
   try {
     const decoded = jwt.verify(token, JWT_SECRET) as any;
     const user = await storage.getUser(decoded.userId);
-    if (!user || !user.isActive) {
-      return res.status(401).json({ message: "Invalid or inactive user" });
+    if (!user) {
+      return res.status(401).json({ message: "User not found" });
     }
+    
+    // Check if user has is_active field and validate it
+    const isActive = user.isActive !== undefined ? user.isActive : true;
+    if (!isActive) {
+      return res.status(401).json({ message: "User account is inactive" });
+    }
+    
     req.user = { id: user.id, email: user.email, role: user.role };
     next();
   } catch (error) {
+    console.error("Token verification error:", error);
     return res.status(403).json({ message: "Invalid token" });
   }
 };
