@@ -279,25 +279,32 @@ export default function ParishionerForm({
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div>
           <Label htmlFor="postalCode">郵便番号</Label>
-          <div className="relative">
+          <div className="flex gap-2 mt-1">
             <Input
               id="postalCode"
               {...form.register("postalCode")}
               placeholder="123-4567"
-              className="mt-1"
-              onBlur={(e) => {
-                const value = e.target.value;
-                if (value && value.length >= 7) {
-                  lookupPostalCode(value);
+              disabled={isLoadingPostal}
+              className="flex-1"
+            />
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                const postalCode = form.watch("postalCode");
+                if (postalCode) {
+                  lookupPostalCode(postalCode);
                 }
               }}
-              disabled={isLoadingPostal}
-            />
-            {isLoadingPostal && (
-              <div className="absolute right-3 top-1/2 transform -translate-y-1/2">
-                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-temple-green"></div>
-              </div>
-            )}
+              disabled={isLoadingPostal || !form.watch("postalCode")}
+              className="px-4"
+            >
+              {isLoadingPostal ? (
+                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-current"></div>
+              ) : (
+                "検索"
+              )}
+            </Button>
           </div>
           {form.formState.errors.postalCode && (
             <p className="text-sm text-red-600 mt-1">
@@ -305,7 +312,7 @@ export default function ParishionerForm({
             </p>
           )}
           <p className="text-xs text-gray-500 mt-1">
-            郵便番号を入力すると都道府県・市区町村が自動入力されます
+            郵便番号を入力して検索ボタンをクリックすると都道府県・市区町村が自動入力されます
           </p>
         </div>
 
