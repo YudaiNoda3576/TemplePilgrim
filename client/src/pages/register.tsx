@@ -26,7 +26,7 @@ export default function Register() {
 
   const registerMutation = useMutation({
     mutationFn: async (data: { temple: TempleRegistration; user: UserRegistration }) => {
-      return await apiRequest("POST", "/api/auth/register", data);
+      return await apiRequest("POST", "/api/register", data);
     },
     onSuccess: () => {
       toast({
