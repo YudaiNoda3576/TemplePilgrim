@@ -228,14 +228,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Create temporary password (will be changed on first login)
       const tempPassword = nanoid(12);
       
+      // Split name into lastName and firstName
+      const nameParts = name.trim().split(' ');
+      const lastName = nameParts[0] || name;
+      const firstName = nameParts.slice(1).join(' ') || '';
+      
       const newUser = await storage.createUser({
-        name,
+        lastName,
+        lastNameKana: lastName, // Default to same as lastName
+        firstName: firstName || '招待',
+        firstNameKana: firstName || 'しょうたい', // Default kana
+        age: 30, // Default age
+        gender: 'male', // Default gender
         email,
         password: tempPassword,
         role,
         isActive: false,
         inviteToken,
         inviteExpires,
+        templeId: 1,
       });
 
       // In a real app, you would send an email here
@@ -245,6 +256,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         tempPassword, // In production, this would be handled securely
       });
     } catch (error) {
+      console.error("Staff invitation error:", error);
       res.status(400).json({ message: "Invalid request data" });
     }
   });
