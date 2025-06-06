@@ -10,18 +10,30 @@ import { Badge } from "@/components/ui/badge";
 import ParishionerForm from "@/components/parishioners/parishioner-form";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Search, Edit, Trash2, Users, User, Phone, MapPin } from "lucide-react";
-import type { Parishioner } from "@shared/schema";
+import { Plus, Search, Edit, Trash2, Users, User, Phone, MapPin, Calendar, Eye } from "lucide-react";
+import type { Parishioner, VisitWithRelations } from "@shared/schema";
+import { format } from "date-fns";
 
 export default function Parishioners() {
   const [searchQuery, setSearchQuery] = useState("");
   const [parishionerDialogOpen, setParishionerDialogOpen] = useState(false);
   const [editingParishioner, setEditingParishioner] = useState<Parishioner | null>(null);
+  const [viewingVisitsParishioner, setViewingVisitsParishioner] = useState<Parishioner | null>(null);
+  const [visitsDialogOpen, setVisitsDialogOpen] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
   const { data: parishioners, isLoading } = useQuery<Parishioner[]>({
     queryKey: ["/api/parishioners"],
+  });
+
+  const { data: parishionerVisits, isLoading: isLoadingVisits } = useQuery<VisitWithRelations[]>({
+    queryKey: ["/api/visits", { parishionerId: viewingVisitsParishioner?.id }],
+    queryFn: async () => {
+      const response = await fetch(`/api/visits?parishionerId=${viewingVisitsParishioner?.id}`);
+      return response.json();
+    },
+    enabled: !!viewingVisitsParishioner?.id,
   });
 
   const deleteParishionerMutation = useMutation({
@@ -222,6 +234,17 @@ export default function Parishioners() {
                           <Button 
                             variant="ghost" 
                             size="sm"
+                            onClick={() => {
+                              setViewingVisitsParishioner(parishioner);
+                              setVisitsDialogOpen(true);
+                            }}
+                            title="お参りを確認する"
+                          >
+                            <Eye className="w-4 h-4" />
+                          </Button>
+                          <Button 
+                            variant="ghost" 
+                            size="sm"
                             onClick={() => handleEdit(parishioner)}
                           >
                             <Edit className="w-4 h-4" />
@@ -270,6 +293,17 @@ export default function Parishioners() {
                       <span className="font-medium">{parishioner.familyName} {parishioner.firstName}</span>
                     </div>
                     <div className="flex items-center space-x-2">
+                      <Button 
+                        variant="ghost" 
+                        size="sm"
+                        onClick={() => {
+                          setViewingVisitsParishioner(parishioner);
+                          setVisitsDialogOpen(true);
+                        }}
+                        title="お参りを確認する"
+                      >
+                        <Eye className="w-4 h-4" />
+                      </Button>
                       <Button variant="ghost" size="sm" onClick={() => handleEdit(parishioner)}>
                         <Edit className="w-4 h-4" />
                       </Button>
