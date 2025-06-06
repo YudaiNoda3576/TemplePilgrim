@@ -185,11 +185,23 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createParishioner(parishionerData: InsertParishioner): Promise<Parishioner> {
-    const parishionerWithTemple = {
-      ...parishionerData,
-      templeId: parishionerData.templeId || 1
+    const insertData = {
+      familyName: parishionerData.familyName,
+      familyNameKana: parishionerData.familyNameKana,
+      firstName: parishionerData.firstName || null,
+      firstNameKana: parishionerData.firstNameKana || null,
+      email: parishionerData.email || null,
+      phone: parishionerData.phone || null,
+      postalCode: parishionerData.postalCode || null,
+      prefecture: parishionerData.prefecture || null,
+      city: parishionerData.city || null,
+      address: parishionerData.address || null,
+      notes: parishionerData.notes || null,
+      relationshipType: parishionerData.relationshipType,
+      templeId: parishionerData.templeId || 1,
     };
-    const [parishioner] = await db.insert(parishioners).values(parishionerWithTemple).returning();
+    
+    const [parishioner] = await db.insert(parishioners).values(insertData).returning();
     return parishioner;
   }
 

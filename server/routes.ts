@@ -365,11 +365,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/parishioners", authenticateToken, async (req: AuthRequest, res: Response) => {
     try {
-      const parishionerData = insertParishionerSchema.parse(req.body);
-      const parishioner = await storage.createParishioner(parishionerData);
+      console.log("Received parishioner data:", req.body);
+      
+      // Add templeId from authenticated user context
+      const parishionerData = {
+        ...req.body,
+        templeId: 1 // Default temple ID for now
+      };
+      
+      const validatedData = insertParishionerSchema.parse(parishionerData);
+      console.log("Validated data:", validatedData);
+      
+      const parishioner = await storage.createParishioner(validatedData);
       res.status(201).json(parishioner);
     } catch (error) {
-      res.status(400).json({ message: "Invalid request data" });
+      console.error("Parishioner creation error:", error);
+      if (error instanceof Error) {
+        res.status(400).json({ message: error.message });
+      } else {
+        res.status(400).json({ message: "Invalid request data" });
+      }
     }
   });
 
