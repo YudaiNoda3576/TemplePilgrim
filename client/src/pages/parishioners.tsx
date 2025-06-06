@@ -46,9 +46,12 @@ export default function Parishioners() {
   });
 
   const filteredParishioners = parishioners?.filter(parishioner =>
-    parishioner.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    `${parishioner.familyName} ${parishioner.firstName}`.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    `${parishioner.familyNameKana} ${parishioner.firstNameKana}`.toLowerCase().includes(searchQuery.toLowerCase()) ||
     parishioner.address?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    parishioner.region?.toLowerCase().includes(searchQuery.toLowerCase())
+    parishioner.email?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    parishioner.phone?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    parishioner.cellPhone?.toLowerCase().includes(searchQuery.toLowerCase())
   ) || [];
 
   const getRegionColor = (region: string | null) => {
@@ -176,30 +179,36 @@ export default function Parishioners() {
                             <User className="w-5 h-5 text-temple-green" />
                           </div>
                           <div>
-                            <div className="font-medium text-gray-900">{parishioner.name}</div>
+                            <div className="font-medium text-gray-900">{parishioner.familyName} {parishioner.firstName}</div>
+                            <div className="text-sm text-gray-500">{parishioner.familyNameKana} {parishioner.firstNameKana}</div>
                           </div>
                         </div>
                       </TableCell>
                       <TableCell>
                         <div className="space-y-1">
-                          {parishioner.phoneNumber && (
+                          {parishioner.phone && (
                             <div className="flex items-center text-sm text-gray-600">
                               <Phone className="w-3 h-3 mr-1" />
-                              {parishioner.phoneNumber}
+                              {parishioner.phone}
                             </div>
                           )}
-                          {parishioner.address && (
+                          {parishioner.cellPhone && (
+                            <div className="flex items-center text-sm text-gray-600">
+                              <Phone className="w-3 h-3 mr-1" />
+                              {parishioner.cellPhone}
+                            </div>
+                          )}
+                          {parishioner.email && (
                             <div className="flex items-center text-sm text-gray-500">
-                              <MapPin className="w-3 h-3 mr-1" />
-                              <span className="truncate max-w-xs">{parishioner.address}</span>
+                              <span className="truncate max-w-xs">{parishioner.email}</span>
                             </div>
                           )}
                         </div>
                       </TableCell>
                       <TableCell>
-                        {parishioner.region && (
-                          <Badge className={getRegionColor(parishioner.region)}>
-                            {parishioner.region.replace(/^\w/, c => c.toUpperCase())}地区
+                        {parishioner.prefecture && (
+                          <Badge className={getRegionColor(parishioner.prefecture)}>
+                            {parishioner.prefecture}
                           </Badge>
                         )}
                       </TableCell>
@@ -227,7 +236,7 @@ export default function Parishioners() {
                               <AlertDialogHeader>
                                 <AlertDialogTitle>檀家の削除</AlertDialogTitle>
                                 <AlertDialogDescription>
-                                  {parishioner.name}さんを削除してもよろしいですか？この操作は元に戻すことができず、関連するお参り記録と過去帳の記録も削除されます。
+                                  {parishioner.familyName} {parishioner.firstName}さんを削除してもよろしいですか？この操作は元に戻すことができず、関連するお参り記録と過去帳の記録も削除されます。
                                 </AlertDialogDescription>
                               </AlertDialogHeader>
                               <AlertDialogFooter>
@@ -258,7 +267,7 @@ export default function Parishioners() {
                       <div className="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center">
                         <User className="w-4 h-4 text-temple-green" />
                       </div>
-                      <span className="font-medium">{parishioner.name}</span>
+                      <span className="font-medium">{parishioner.familyName} {parishioner.firstName}</span>
                     </div>
                     <div className="flex items-center space-x-2">
                       <Button variant="ghost" size="sm" onClick={() => handleEdit(parishioner)}>
