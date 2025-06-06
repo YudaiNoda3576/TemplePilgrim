@@ -151,6 +151,8 @@ export const insertParishionerSchema = createInsertSchema(parishioners).omit({
 export const insertVisitSchema = createInsertSchema(visits).omit({
   id: true,
   createdAt: true,
+}).extend({
+  visitedAt: z.string().transform((str) => new Date(str)),
 });
 
 export const insertMemorialRecordSchema = createInsertSchema(memorialRecords).omit({
