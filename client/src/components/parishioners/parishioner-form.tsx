@@ -181,7 +181,7 @@ export default function ParishionerForm({
     <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 lg:space-y-6">
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div>
-          <Label htmlFor="familyName">姓 *</Label>
+          <Label htmlFor="familyName">姓 <span className="text-red-500">*</span></Label>
           <Input
             id="familyName"
             {...form.register("familyName")}
@@ -196,7 +196,7 @@ export default function ParishionerForm({
         </div>
 
         <div>
-          <Label htmlFor="firstName">名</Label>
+          <Label htmlFor="firstName">名 <span className="text-red-500">*</span></Label>
           <Input
             id="firstName"
             {...form.register("firstName")}
@@ -213,7 +213,7 @@ export default function ParishionerForm({
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div>
-          <Label htmlFor="familyNameKana">セイ *</Label>
+          <Label htmlFor="familyNameKana">セイ <span className="text-red-500">*</span></Label>
           <Input
             id="familyNameKana"
             {...form.register("familyNameKana")}
@@ -228,7 +228,7 @@ export default function ParishionerForm({
         </div>
 
         <div>
-          <Label htmlFor="firstNameKana">メイ</Label>
+          <Label htmlFor="firstNameKana">メイ <span className="text-red-500">*</span></Label>
           <Input
             id="firstNameKana"
             {...form.register("firstNameKana")}
@@ -297,7 +297,7 @@ export default function ParishionerForm({
                 }
               }}
               disabled={isLoadingPostal || !form.watch("postalCode")}
-              className="px-3 whitespace-nowrap"
+              className="px-3 whitespace-nowrap border-2 border-temple-green shadow-md hover:shadow-lg transition-shadow"
             >
               {isLoadingPostal ? (
                 <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-current"></div>
@@ -374,7 +374,7 @@ export default function ParishionerForm({
       </div>
 
       <div>
-        <Label htmlFor="relationshipType">関係性 *</Label>
+        <Label htmlFor="relationshipType">関係性 <span className="text-red-500">*</span></Label>
         <div className="mt-1">
           <Select
             value={form.watch("relationshipType") || "member"}
