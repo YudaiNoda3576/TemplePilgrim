@@ -48,7 +48,6 @@ export const templeUsers = pgTable("temple_users", {
 
 export const parishioners = pgTable("parishioners", {
   id: serial("id").primaryKey(),
-  templeId: integer("temple_id").references(() => temples.id).notNull(),
   name: text("name").notNull(),
   address: text("address"),
   phoneNumber: text("phone_number"),
@@ -115,11 +114,9 @@ export const templeUsersRelations = relations(templeUsers, ({ one }) => ({
   }),
 }));
 
-export const parishionersRelations = relations(parishioners, ({ one }) => ({
-  temple: one(temples, {
-    fields: [parishioners.templeId],
-    references: [temples.id],
-  }),
+export const parishionersRelations = relations(parishioners, ({ many }) => ({
+  visits: many(visits),
+  memorialRecords: many(memorialRecords),
 }));
 
 // Insert schemas

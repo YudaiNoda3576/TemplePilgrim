@@ -151,7 +151,7 @@ export class DatabaseStorage implements IStorage {
 
   async deleteUser(id: number): Promise<boolean> {
     const result = await db.delete(users).where(eq(users.id, id));
-    return result.rowCount > 0;
+    return (result.rowCount ?? 0) > 0;
   }
 
   async getAllStaff(): Promise<User[]> {
@@ -173,11 +173,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createParishioner(parishionerData: InsertParishioner): Promise<Parishioner> {
-    const parishionerWithTemple = {
-      ...parishionerData,
-      templeId: 1 // Default to first temple
-    };
-    const [parishioner] = await db.insert(parishioners).values(parishionerWithTemple).returning();
+    const [parishioner] = await db.insert(parishioners).values(parishionerData).returning();
     return parishioner;
   }
 
@@ -188,7 +184,7 @@ export class DatabaseStorage implements IStorage {
 
   async deleteParishioner(id: number): Promise<boolean> {
     const result = await db.delete(parishioners).where(eq(parishioners.id, id));
-    return result.rowCount > 0;
+    return (result.rowCount ?? 0) > 0;
   }
 
   async searchParishioners(query: string): Promise<Parishioner[]> {
@@ -225,7 +221,7 @@ export class DatabaseStorage implements IStorage {
 
   async deleteVisit(id: number): Promise<boolean> {
     const result = await db.delete(visits).where(eq(visits.id, id));
-    return result.rowCount > 0;
+    return (result.rowCount ?? 0) > 0;
   }
 
   async getRecentVisits(limit: number = 10): Promise<VisitWithRelations[]> {
@@ -258,7 +254,7 @@ export class DatabaseStorage implements IStorage {
 
   async deleteMemorialRecord(id: number): Promise<boolean> {
     const result = await db.delete(memorialRecords).where(eq(memorialRecords.id, id));
-    return result.rowCount > 0;
+    return (result.rowCount ?? 0) > 0;
   }
 
   async getUpcomingMemorialDates(): Promise<MemorialRecordWithParishioner[]> {
