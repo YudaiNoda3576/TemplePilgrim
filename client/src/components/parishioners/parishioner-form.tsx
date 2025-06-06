@@ -18,12 +18,62 @@ interface ParishionerFormProps {
   parishionerId?: number;
 }
 
-const regions = [
-  { value: "central", label: "中央地区" },
-  { value: "east", label: "東地区" },
-  { value: "west", label: "西地区" },
-  { value: "north", label: "北地区" },
-  { value: "south", label: "南地区" },
+const relationshipTypes = [
+  { value: "member", label: "檀家" },
+  { value: "family", label: "家族" },
+  { value: "supporter", label: "支援者" },
+  { value: "visitor", label: "来訪者" },
+  { value: "other", label: "その他" },
+];
+
+const prefectures = [
+  { value: "北海道", label: "北海道" },
+  { value: "青森県", label: "青森県" },
+  { value: "岩手県", label: "岩手県" },
+  { value: "宮城県", label: "宮城県" },
+  { value: "秋田県", label: "秋田県" },
+  { value: "山形県", label: "山形県" },
+  { value: "福島県", label: "福島県" },
+  { value: "茨城県", label: "茨城県" },
+  { value: "栃木県", label: "栃木県" },
+  { value: "群馬県", label: "群馬県" },
+  { value: "埼玉県", label: "埼玉県" },
+  { value: "千葉県", label: "千葉県" },
+  { value: "東京都", label: "東京都" },
+  { value: "神奈川県", label: "神奈川県" },
+  { value: "新潟県", label: "新潟県" },
+  { value: "富山県", label: "富山県" },
+  { value: "石川県", label: "石川県" },
+  { value: "福井県", label: "福井県" },
+  { value: "山梨県", label: "山梨県" },
+  { value: "長野県", label: "長野県" },
+  { value: "岐阜県", label: "岐阜県" },
+  { value: "静岡県", label: "静岡県" },
+  { value: "愛知県", label: "愛知県" },
+  { value: "三重県", label: "三重県" },
+  { value: "滋賀県", label: "滋賀県" },
+  { value: "京都府", label: "京都府" },
+  { value: "大阪府", label: "大阪府" },
+  { value: "兵庫県", label: "兵庫県" },
+  { value: "奈良県", label: "奈良県" },
+  { value: "和歌山県", label: "和歌山県" },
+  { value: "鳥取県", label: "鳥取県" },
+  { value: "島根県", label: "島根県" },
+  { value: "岡山県", label: "岡山県" },
+  { value: "広島県", label: "広島県" },
+  { value: "山口県", label: "山口県" },
+  { value: "徳島県", label: "徳島県" },
+  { value: "香川県", label: "香川県" },
+  { value: "愛媛県", label: "愛媛県" },
+  { value: "高知県", label: "高知県" },
+  { value: "福岡県", label: "福岡県" },
+  { value: "佐賀県", label: "佐賀県" },
+  { value: "長崎県", label: "長崎県" },
+  { value: "熊本県", label: "熊本県" },
+  { value: "大分県", label: "大分県" },
+  { value: "宮崎県", label: "宮崎県" },
+  { value: "鹿児島県", label: "鹿児島県" },
+  { value: "沖縄県", label: "沖縄県" },
 ];
 
 export default function ParishionerForm({ 
@@ -39,11 +89,18 @@ export default function ParishionerForm({
   const form = useForm<InsertParishioner>({
     resolver: zodResolver(insertParishionerSchema),
     defaultValues: {
-      name: initialData?.name || "",
+      familyName: initialData?.familyName || "",
+      familyNameKana: initialData?.familyNameKana || "",
+      firstName: initialData?.firstName || "",
+      firstNameKana: initialData?.firstNameKana || "",
+      email: initialData?.email || "",
+      phone: initialData?.phone || "",
+      postalCode: initialData?.postalCode || "",
+      prefecture: initialData?.prefecture || "",
+      city: initialData?.city || "",
       address: initialData?.address || "",
-      phoneNumber: initialData?.phoneNumber || "",
-      region: initialData?.region || "",
       notes: initialData?.notes || "",
+      relationshipType: initialData?.relationshipType || "member",
     },
   });
 
@@ -78,27 +135,167 @@ export default function ParishionerForm({
 
   return (
     <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 lg:space-y-6">
-      <div>
-        <Label htmlFor="name">氏名</Label>
-        <Input
-          id="name"
-          {...form.register("name")}
-          placeholder="氏名を入力してください"
-          className="mt-1"
-        />
-        {form.formState.errors.name && (
-          <p className="text-sm text-red-600 mt-1">
-            {form.formState.errors.name.message}
-          </p>
-        )}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div>
+          <Label htmlFor="familyName">姓 *</Label>
+          <Input
+            id="familyName"
+            {...form.register("familyName")}
+            placeholder="田中"
+            className="mt-1"
+          />
+          {form.formState.errors.familyName && (
+            <p className="text-sm text-red-600 mt-1">
+              {form.formState.errors.familyName.message}
+            </p>
+          )}
+        </div>
+
+        <div>
+          <Label htmlFor="firstName">名</Label>
+          <Input
+            id="firstName"
+            {...form.register("firstName")}
+            placeholder="太郎"
+            className="mt-1"
+          />
+          {form.formState.errors.firstName && (
+            <p className="text-sm text-red-600 mt-1">
+              {form.formState.errors.firstName.message}
+            </p>
+          )}
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div>
+          <Label htmlFor="familyNameKana">セイ *</Label>
+          <Input
+            id="familyNameKana"
+            {...form.register("familyNameKana")}
+            placeholder="タナカ"
+            className="mt-1"
+          />
+          {form.formState.errors.familyNameKana && (
+            <p className="text-sm text-red-600 mt-1">
+              {form.formState.errors.familyNameKana.message}
+            </p>
+          )}
+        </div>
+
+        <div>
+          <Label htmlFor="firstNameKana">メイ</Label>
+          <Input
+            id="firstNameKana"
+            {...form.register("firstNameKana")}
+            placeholder="タロウ"
+            className="mt-1"
+          />
+          {form.formState.errors.firstNameKana && (
+            <p className="text-sm text-red-600 mt-1">
+              {form.formState.errors.firstNameKana.message}
+            </p>
+          )}
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div>
+          <Label htmlFor="email">メールアドレス</Label>
+          <Input
+            id="email"
+            type="email"
+            {...form.register("email")}
+            placeholder="example@temple.jp"
+            className="mt-1"
+          />
+          {form.formState.errors.email && (
+            <p className="text-sm text-red-600 mt-1">
+              {form.formState.errors.email.message}
+            </p>
+          )}
+        </div>
+
+        <div>
+          <Label htmlFor="phone">電話番号</Label>
+          <Input
+            id="phone"
+            {...form.register("phone")}
+            placeholder="090-1234-5678"
+            className="mt-1"
+          />
+          {form.formState.errors.phone && (
+            <p className="text-sm text-red-600 mt-1">
+              {form.formState.errors.phone.message}
+            </p>
+          )}
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div>
+          <Label htmlFor="postalCode">郵便番号</Label>
+          <Input
+            id="postalCode"
+            {...form.register("postalCode")}
+            placeholder="123-4567"
+            className="mt-1"
+          />
+          {form.formState.errors.postalCode && (
+            <p className="text-sm text-red-600 mt-1">
+              {form.formState.errors.postalCode.message}
+            </p>
+          )}
+        </div>
+
+        <div>
+          <Label htmlFor="prefecture">都道府県</Label>
+          <div className="mt-1">
+            <Select
+              value={form.watch("prefecture") || ""}
+              onValueChange={(value) => form.setValue("prefecture", value)}
+            >
+              <SelectTrigger>
+                <SelectValue placeholder="都道府県を選択" />
+              </SelectTrigger>
+              <SelectContent>
+                {prefectures.map((prefecture) => (
+                  <SelectItem key={prefecture.value} value={prefecture.value}>
+                    {prefecture.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          {form.formState.errors.prefecture && (
+            <p className="text-sm text-red-600 mt-1">
+              {form.formState.errors.prefecture.message}
+            </p>
+          )}
+        </div>
+
+        <div>
+          <Label htmlFor="city">市区町村</Label>
+          <Input
+            id="city"
+            {...form.register("city")}
+            placeholder="○○市○○区"
+            className="mt-1"
+          />
+          {form.formState.errors.city && (
+            <p className="text-sm text-red-600 mt-1">
+              {form.formState.errors.city.message}
+            </p>
+          )}
+        </div>
       </div>
 
       <div>
-        <Label htmlFor="address">住所</Label>
+        <Label htmlFor="address">詳細住所</Label>
         <Input
           id="address"
           {...form.register("address")}
-          placeholder="住所を入力してください"
+          placeholder="○○町1-2-3 ○○マンション101号"
           className="mt-1"
         />
         {form.formState.errors.address && (
@@ -108,35 +305,30 @@ export default function ParishionerForm({
         )}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div>
-          <Label htmlFor="phoneNumber">電話番号</Label>
-          <Input
-            id="phoneNumber"
-            {...form.register("phoneNumber")}
-            placeholder="電話番号を入力してください"
-            className="mt-1"
-          />
-        </div>
-
-        <div>
-          <Label htmlFor="region">地域</Label>
+      <div>
+        <Label htmlFor="relationshipType">関係性 *</Label>
+        <div className="mt-1">
           <Select
-            value={form.watch("region") || ""}
-            onValueChange={(value) => form.setValue("region", value)}
+            value={form.watch("relationshipType") || "member"}
+            onValueChange={(value) => form.setValue("relationshipType", value)}
           >
             <SelectTrigger>
-              <SelectValue placeholder="地域を選択してください" />
+              <SelectValue placeholder="関係性を選択してください" />
             </SelectTrigger>
             <SelectContent>
-              {regions.map((region) => (
-                <SelectItem key={region.value} value={region.value}>
-                  {region.label}
+              {relationshipTypes.map((type) => (
+                <SelectItem key={type.value} value={type.value}>
+                  {type.label}
                 </SelectItem>
               ))}
             </SelectContent>
           </Select>
         </div>
+        {form.formState.errors.relationshipType && (
+          <p className="text-sm text-red-600 mt-1">
+            {form.formState.errors.relationshipType.message}
+          </p>
+        )}
       </div>
 
       <div>
