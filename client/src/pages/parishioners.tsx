@@ -234,9 +234,9 @@ export default function Parishioners() {
                               setViewingVisitsParishioner(parishioner);
                               setVisitsDialogOpen(true);
                             }}
-                            title="お参りを確認する"
+                            className="text-xs"
                           >
-                            <Eye className="w-4 h-4" />
+                            お参りを確認する
                           </Button>
                           <Button 
                             variant="ghost" 
@@ -296,9 +296,9 @@ export default function Parishioners() {
                           setViewingVisitsParishioner(parishioner);
                           setVisitsDialogOpen(true);
                         }}
-                        title="お参りを確認する"
+                        className="text-xs"
                       >
-                        <Eye className="w-4 h-4" />
+                        お参りを確認する
                       </Button>
                       <Button variant="ghost" size="sm" onClick={() => handleEdit(parishioner)}>
                         <Edit className="w-4 h-4" />

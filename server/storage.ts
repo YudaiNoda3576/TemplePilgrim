@@ -11,7 +11,7 @@ import {
   type TempleRegistration, type UserRegistration
 } from "@shared/schema";
 import { db } from "./db";
-import { eq } from "drizzle-orm";
+import { eq, desc } from "drizzle-orm";
 
 export interface IStorage {
   // Registration methods
@@ -266,7 +266,45 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getVisitsByParishioner(parishionerId: number): Promise<VisitWithRelations[]> {
-    return [];
+    const result = await db
+      .select({
+        id: visits.id,
+        parishionerId: visits.parishionerId,
+        staffId: visits.staffId,
+        visitedAt: visits.visitedAt,
+        visitType: visits.visitType,
+        remarks: visits.remarks,
+        createdAt: visits.createdAt,
+        parishioner: {
+          id: parishioners.id,
+          familyName: parishioners.familyName,
+          firstName: parishioners.firstName,
+          templeId: parishioners.templeId,
+        },
+        staff: {
+          id: users.id,
+          firstName: users.firstName,
+          lastName: users.lastName,
+          email: users.email,
+        },
+      })
+      .from(visits)
+      .leftJoin(parishioners, eq(visits.parishionerId, parishioners.id))
+      .leftJoin(users, eq(visits.staffId, users.id))
+      .where(eq(visits.parishionerId, parishionerId))
+      .orderBy(visits.visitedAt);
+
+    return result.map((row) => ({
+      id: row.id,
+      parishionerId: row.parishionerId,
+      staffId: row.staffId,
+      visitedAt: row.visitedAt,
+      visitType: row.visitType,
+      remarks: row.remarks,
+      createdAt: row.createdAt,
+      parishioner: row.parishioner!,
+      staff: row.staff!,
+    }));
   }
 
   async getVisitsByStaff(staffId: number): Promise<VisitWithRelations[]> {
