@@ -8,6 +8,7 @@ import {
   insertParishionerSchema, 
   insertVisitSchema, 
   insertMemorialRecordSchema,
+  insertEventSchema,
   inviteStaffSchema,
   insertUserSchema,
   templeRegistrationSchema,
