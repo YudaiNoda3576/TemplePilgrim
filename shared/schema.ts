@@ -146,13 +146,28 @@ export const insertParishionerSchema = createInsertSchema(parishioners).omit({
   id: true,
   createdAt: true,
   templeId: true,
+}).extend({
+  name: z.string().min(1, "檀家名は必須です"),
+  address: z.string().optional(),
+  phoneNumber: z.string().optional(),
+  region: z.string().optional(),
+  notes: z.string().optional(),
 });
 
 export const insertVisitSchema = createInsertSchema(visits).omit({
   id: true,
   createdAt: true,
 }).extend({
-  visitedAt: z.string().transform((str) => new Date(str)),
+  visitedAt: z.union([
+    z.string().transform((str) => new Date(str)),
+    z.date()
+  ], { 
+    errorMap: () => ({ message: "お参り日時を正しく入力してください" })
+  }),
+  parishionerId: z.number({ errorMap: () => ({ message: "檀家を選択してください" }) }),
+  staffId: z.number({ errorMap: () => ({ message: "担当者を選択してください" }) }),
+  visitType: z.string().min(1, "お参り種別を選択してください"),
+  remarks: z.string().optional(),
 });
 
 export const insertMemorialRecordSchema = createInsertSchema(memorialRecords).omit({
