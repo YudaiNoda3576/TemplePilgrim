@@ -131,12 +131,24 @@ export class DatabaseStorage implements IStorage {
   // User methods
   async getUser(id: number): Promise<User | undefined> {
     const [user] = await db.select().from(users).where(eq(users.id, id));
-    return user ? { ...user, name: `${user.lastName} ${user.firstName}` } : undefined;
+    if (!user) return undefined;
+    
+    // Get user's role from temple_users junction table
+    const [templeUser] = await db.select().from(templeUsers).where(eq(templeUsers.userId, id));
+    const role = templeUser?.role || "staff";
+    
+    return { ...user, name: `${user.lastName} ${user.firstName}`, role };
   }
 
   async getUserByEmail(email: string): Promise<User | undefined> {
     const [user] = await db.select().from(users).where(eq(users.email, email));
-    return user ? { ...user, name: `${user.lastName} ${user.firstName}` } : undefined;
+    if (!user) return undefined;
+    
+    // Get user's role from temple_users junction table
+    const [templeUser] = await db.select().from(templeUsers).where(eq(templeUsers.userId, user.id));
+    const role = templeUser?.role || "staff";
+    
+    return { ...user, name: `${user.lastName} ${user.firstName}`, role };
   }
 
   async createUser(userData: InsertUser): Promise<User> {
@@ -291,7 +303,7 @@ export class DatabaseStorage implements IStorage {
 
   async deleteEvent(id: number): Promise<boolean> {
     const result = await db.delete(events).where(eq(events.id, id));
-    return result.rowCount > 0;
+    return (result.rowCount ?? 0) > 0;
   }
 
   async getUpcomingEvents(limit: number = 10): Promise<EventWithRelations[]> {

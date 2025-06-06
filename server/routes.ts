@@ -43,7 +43,7 @@ const authenticateToken = async (req: AuthRequest, res: Response, next: Function
       return res.status(401).json({ message: "User account is inactive" });
     }
     
-    req.user = { id: user.id, email: user.email, role: user.role };
+    req.user = { id: user.id, email: user.email, role: user.role || "staff" };
     next();
   } catch (error) {
     console.error("Token verification error:", error);
