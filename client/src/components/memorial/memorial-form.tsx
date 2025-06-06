@@ -39,6 +39,7 @@ export default function MemorialForm({
       posthumousName: initialData?.posthumousName || "",
       secularName: initialData?.secularName || "",
       deathDate: initialData?.deathDate || new Date(),
+      relationship: initialData?.relationship || "",
       remarks: initialData?.remarks || "",
     },
   });
@@ -75,18 +76,18 @@ export default function MemorialForm({
   return (
     <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
       <div>
-        <Label htmlFor="parishionerId">檀家</Label>
+        <Label htmlFor="parishionerId">施主</Label>
         <Select
           value={form.watch("parishionerId")?.toString()}
           onValueChange={(value) => form.setValue("parishionerId", parseInt(value))}
         >
           <SelectTrigger>
-            <SelectValue placeholder="檀家を選択してください" />
+            <SelectValue placeholder="施主を選択してください" />
           </SelectTrigger>
           <SelectContent>
             {parishioners?.map((parishioner) => (
               <SelectItem key={parishioner.id} value={parishioner.id.toString()}>
-                {parishioner.name}
+                {parishioner.familyName} {parishioner.firstName}
               </SelectItem>
             ))}
           </SelectContent>
@@ -143,6 +144,44 @@ export default function MemorialForm({
         {form.formState.errors.deathDate && (
           <p className="text-sm text-red-600 mt-1">
             {form.formState.errors.deathDate.message}
+          </p>
+        )}
+      </div>
+
+      <div>
+        <Label htmlFor="relationship">続柄</Label>
+        <Select
+          value={form.watch("relationship") || ""}
+          onValueChange={(value) => form.setValue("relationship", value)}
+        >
+          <SelectTrigger>
+            <SelectValue placeholder="続柄を選択してください" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="父">父</SelectItem>
+            <SelectItem value="母">母</SelectItem>
+            <SelectItem value="夫">夫</SelectItem>
+            <SelectItem value="妻">妻</SelectItem>
+            <SelectItem value="息子">息子</SelectItem>
+            <SelectItem value="娘">娘</SelectItem>
+            <SelectItem value="長男">長男</SelectItem>
+            <SelectItem value="次男">次男</SelectItem>
+            <SelectItem value="三男">三男</SelectItem>
+            <SelectItem value="長女">長女</SelectItem>
+            <SelectItem value="次女">次女</SelectItem>
+            <SelectItem value="三女">三女</SelectItem>
+            <SelectItem value="祖父">祖父</SelectItem>
+            <SelectItem value="祖母">祖母</SelectItem>
+            <SelectItem value="兄">兄</SelectItem>
+            <SelectItem value="弟">弟</SelectItem>
+            <SelectItem value="姉">姉</SelectItem>
+            <SelectItem value="妹">妹</SelectItem>
+            <SelectItem value="その他">その他</SelectItem>
+          </SelectContent>
+        </Select>
+        {form.formState.errors.relationship && (
+          <p className="text-sm text-red-600 mt-1">
+            {form.formState.errors.relationship.message}
           </p>
         )}
       </div>

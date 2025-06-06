@@ -82,6 +82,7 @@ export const memorialRecords = pgTable("memorial_records", {
   posthumousName: text("posthumous_name").notNull(),
   secularName: text("secular_name").notNull(),
   deathDate: timestamp("death_date").notNull(),
+  relationship: varchar("relationship"),
   remarks: text("remarks"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
@@ -192,7 +193,7 @@ export const insertMemorialRecordSchema = createInsertSchema(memorialRecords).om
   id: true,
   createdAt: true,
 }).extend({
-  parishionerId: z.number({ errorMap: () => ({ message: "檀家を選択してください" }) }),
+  parishionerId: z.number({ errorMap: () => ({ message: "施主を選択してください" }) }),
   posthumousName: z.string().min(1, "戒名は必須です"),
   secularName: z.string().min(1, "俗名は必須です"),
   deathDate: z.union([
@@ -201,6 +202,7 @@ export const insertMemorialRecordSchema = createInsertSchema(memorialRecords).om
   ], { 
     errorMap: () => ({ message: "死亡年月日を正しく入力してください" })
   }),
+  relationship: z.string().optional(),
   remarks: z.string().optional(),
 });
 
