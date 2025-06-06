@@ -173,6 +173,17 @@ export const insertVisitSchema = createInsertSchema(visits).omit({
 export const insertMemorialRecordSchema = createInsertSchema(memorialRecords).omit({
   id: true,
   createdAt: true,
+}).extend({
+  parishionerId: z.number({ errorMap: () => ({ message: "檀家を選択してください" }) }),
+  posthumousName: z.string().min(1, "戒名は必須です"),
+  secularName: z.string().min(1, "俗名は必須です"),
+  deathDate: z.union([
+    z.string().transform((str) => new Date(str)),
+    z.date()
+  ], { 
+    errorMap: () => ({ message: "死亡年月日を正しく入力してください" })
+  }),
+  remarks: z.string().optional(),
 });
 
 export const insertEventSchema = createInsertSchema(events).omit({

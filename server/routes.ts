@@ -522,11 +522,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/memorial-records", authenticateToken, async (req: AuthRequest, res: Response) => {
     try {
+      console.log("Memorial record creation request body:", req.body);
       const recordData = insertMemorialRecordSchema.parse(req.body);
+      console.log("Parsed memorial record data:", recordData);
       const record = await storage.createMemorialRecord(recordData);
       res.status(201).json(record);
     } catch (error) {
-      res.status(400).json({ message: "Invalid request data" });
+      console.error("Memorial record creation error:", error);
+      res.status(400).json({ message: "Invalid request data", error: error.message });
     }
   });
 
