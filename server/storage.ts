@@ -284,7 +284,53 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getAllEvents(): Promise<EventWithRelations[]> {
-    return [];
+    const result = await db
+      .select({
+        id: events.id,
+        title: events.title,
+        description: events.description,
+        startTime: events.startTime,
+        endTime: events.endTime,
+        location: events.location,
+        eventType: events.eventType,
+        parishionerId: events.parishionerId,
+        isAllDay: events.isAllDay,
+        recurrence: events.recurrence,
+        color: events.color,
+        createdAt: events.createdAt,
+        updatedAt: events.updatedAt,
+        createdByUser: {
+          id: users.id,
+          lastName: users.lastName,
+          firstName: users.firstName,
+          email: users.email,
+        },
+        parishioner: {
+          id: parishioners.id,
+          name: parishioners.name,
+        }
+      })
+      .from(events)
+      .leftJoin(users, eq(events.createdBy, users.id))
+      .leftJoin(parishioners, eq(events.parishionerId, parishioners.id));
+
+    return result.map(row => ({
+      id: row.id,
+      title: row.title,
+      description: row.description,
+      startTime: row.startTime,
+      endTime: row.endTime,
+      location: row.location,
+      eventType: row.eventType,
+      parishionerId: row.parishionerId,
+      isAllDay: row.isAllDay,
+      recurrence: row.recurrence,
+      color: row.color,
+      createdAt: row.createdAt,
+      updatedAt: row.updatedAt,
+      createdByUser: row.createdByUser,
+      parishioner: row.parishioner,
+    }));
   }
 
   async getEventsByDateRange(startDate: Date, endDate: Date): Promise<EventWithRelations[]> {
