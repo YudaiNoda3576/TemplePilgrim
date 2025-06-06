@@ -423,20 +423,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/visits", authenticateToken, async (req: AuthRequest, res: Response) => {
     try {
       const { parishionerId, staffId, recent } = req.query;
+      console.log("Visits API called with params:", { parishionerId, staffId, recent });
       
       let visits;
       if (parishionerId) {
+        console.log("Filtering visits by parishionerId:", parseInt(parishionerId as string));
         visits = await storage.getVisitsByParishioner(parseInt(parishionerId as string));
       } else if (staffId) {
         visits = await storage.getVisitsByStaff(parseInt(staffId as string));
       } else if (recent) {
         visits = await storage.getRecentVisits(parseInt(recent as string) || 10);
       } else {
+        console.log("Getting all visits (no filter)");
         visits = await storage.getAllVisits();
       }
       
+      console.log("Returning visits count:", visits.length);
       res.json(visits);
     } catch (error) {
+      console.error("Visits API error:", error);
       res.status(500).json({ message: "Server error" });
     }
   });
