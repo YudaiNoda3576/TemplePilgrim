@@ -243,7 +243,7 @@ export default function ParishionerForm({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div>
           <Label htmlFor="email">メールアドレス</Label>
           <Input
@@ -265,12 +265,27 @@ export default function ParishionerForm({
           <Input
             id="phone"
             {...form.register("phone")}
-            placeholder="090-1234-5678"
+            placeholder="03-1234-5678"
             className="mt-1"
           />
           {form.formState.errors.phone && (
             <p className="text-sm text-red-600 mt-1">
               {form.formState.errors.phone.message}
+            </p>
+          )}
+        </div>
+
+        <div>
+          <Label htmlFor="cellPhone">携帯電話</Label>
+          <Input
+            id="cellPhone"
+            {...form.register("cellPhone")}
+            placeholder="090-1234-5678"
+            className="mt-1"
+          />
+          {form.formState.errors.cellPhone && (
+            <p className="text-sm text-red-600 mt-1">
+              {form.formState.errors.cellPhone.message}
             </p>
           )}
         </div>
