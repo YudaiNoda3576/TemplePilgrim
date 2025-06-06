@@ -33,7 +33,7 @@ export default function Register() {
         title: "登録完了",
         description: "アカウントが正常に作成されました。ログインしてください。",
       });
-      setLocation("/login");
+      setLocation("/");
     },
     onError: (error: any) => {
       toast({
