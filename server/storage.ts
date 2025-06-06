@@ -120,17 +120,21 @@ export class DatabaseStorage implements IStorage {
   // User methods
   async getUser(id: number): Promise<User | undefined> {
     const [user] = await db.select().from(users).where(eq(users.id, id));
-    return user;
+    return user ? { ...user, name: `${user.lastName} ${user.firstName}` } : undefined;
   }
 
   async getUserByEmail(email: string): Promise<User | undefined> {
     const [user] = await db.select().from(users).where(eq(users.email, email));
-    return user;
+    return user ? { ...user, name: `${user.lastName} ${user.firstName}` } : undefined;
   }
 
   async createUser(userData: InsertUser): Promise<User> {
-    const [user] = await db.insert(users).values(userData).returning();
-    return user;
+    const userDataWithTemple = {
+      ...userData,
+      templeId: userData.templeId || 1
+    };
+    const [user] = await db.insert(users).values(userDataWithTemple).returning();
+    return { ...user, name: `${user.lastName} ${user.firstName}` };
   }
 
   async updateUser(id: number, updates: Partial<InsertUser>): Promise<User | undefined> {
@@ -162,7 +166,11 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createParishioner(parishionerData: InsertParishioner): Promise<Parishioner> {
-    const [parishioner] = await db.insert(parishioners).values(parishionerData).returning();
+    const parishionerWithTemple = {
+      ...parishionerData,
+      templeId: 1 // Default to first temple
+    };
+    const [parishioner] = await db.insert(parishioners).values(parishionerWithTemple).returning();
     return parishioner;
   }
 

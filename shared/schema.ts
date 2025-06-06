@@ -115,7 +115,8 @@ export const insertUserSchema = createInsertSchema(users).omit({
   id: true,
   createdAt: true,
   updatedAt: true,
-  templeId: true,
+}).extend({
+  templeId: z.number().optional(),
 });
 
 export const insertParishionerSchema = createInsertSchema(parishioners).omit({
