@@ -49,12 +49,20 @@ export const templeUsers = pgTable("temple_users", {
 export const parishioners = pgTable("parishioners", {
   id: serial("id").primaryKey(),
   templeId: integer("temple_id").references(() => temples.id).notNull(),
-  name: text("name").notNull(),
-  address: text("address"),
-  phoneNumber: text("phone_number"),
-  region: text("region"),
+  familyName: varchar("family_name").notNull(),
+  familyNameKana: varchar("family_name_kana").notNull(),
+  firstName: varchar("first_name"),
+  firstNameKana: varchar("first_name_kana"),
+  email: varchar("email"),
+  phone: varchar("phone"),
+  postalCode: varchar("postal_code"),
+  prefecture: varchar("prefecture"),
+  city: varchar("city"),
+  address: varchar("address"),
   notes: text("notes"),
+  relationshipType: varchar("relationship_type").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
 export const visits = pgTable("visits", {
@@ -145,13 +153,21 @@ export const insertTempleUserSchema = createInsertSchema(templeUsers).omit({
 export const insertParishionerSchema = createInsertSchema(parishioners).omit({
   id: true,
   createdAt: true,
+  updatedAt: true,
   templeId: true,
 }).extend({
-  name: z.string().min(1, "檀家名は必須です"),
+  familyName: z.string().min(1, "苗字は必須です"),
+  familyNameKana: z.string().min(1, "苗字フリガナは必須です"),
+  firstName: z.string().optional(),
+  firstNameKana: z.string().optional(),
+  email: z.string().email("正しいメールアドレスを入力してください").optional().or(z.literal("")),
+  phone: z.string().optional(),
+  postalCode: z.string().optional(),
+  prefecture: z.string().optional(),
+  city: z.string().optional(),
   address: z.string().optional(),
-  phoneNumber: z.string().optional(),
-  region: z.string().optional(),
   notes: z.string().optional(),
+  relationshipType: z.string().min(1, "関係種別は必須です"),
 });
 
 export const insertVisitSchema = createInsertSchema(visits).omit({

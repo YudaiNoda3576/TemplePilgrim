@@ -225,7 +225,8 @@ export class DatabaseStorage implements IStorage {
         createdAt: visits.createdAt,
         parishioner: {
           id: parishioners.id,
-          name: parishioners.name,
+          familyName: parishioners.familyName,
+          firstName: parishioners.firstName,
           templeId: parishioners.templeId,
         },
         staff: {
