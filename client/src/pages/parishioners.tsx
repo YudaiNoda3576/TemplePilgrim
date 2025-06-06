@@ -283,7 +283,7 @@ export default function Parishioners() {
                           <AlertDialogHeader>
                             <AlertDialogTitle>檀家の削除</AlertDialogTitle>
                             <AlertDialogDescription>
-                              {parishioner.name}さんを削除してもよろしいですか？この操作は元に戻すことができません。
+                              {parishioner.familyName} {parishioner.firstName}さんを削除してもよろしいですか？この操作は元に戻すことができません。
                             </AlertDialogDescription>
                           </AlertDialogHeader>
                           <AlertDialogFooter>
@@ -300,19 +300,25 @@ export default function Parishioners() {
                     </div>
                   </div>
                   
-                  {parishioner.region && (
+                  {parishioner.prefecture && (
                     <div className="flex items-center">
-                      <Badge className={getRegionColor(parishioner.region)}>
-                        {parishioner.region.replace(/^\w/, c => c.toUpperCase())}地区
+                      <Badge className={getRegionColor(parishioner.prefecture)}>
+                        {parishioner.prefecture}
                       </Badge>
                     </div>
                   )}
                   
                   <div className="space-y-2 text-sm">
-                    {parishioner.phoneNumber && (
+                    {parishioner.phone && (
                       <div className="flex items-center text-gray-600">
                         <Phone className="w-4 h-4 mr-2" />
-                        {parishioner.phoneNumber}
+                        {parishioner.phone}
+                      </div>
+                    )}
+                    {parishioner.cellPhone && (
+                      <div className="flex items-center text-gray-600">
+                        <Phone className="w-4 h-4 mr-2" />
+                        {parishioner.cellPhone}
                       </div>
                     )}
                     {parishioner.address && (
