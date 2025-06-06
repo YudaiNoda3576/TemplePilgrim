@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { useState, useEffect } from "react";
 
 interface ParishionerFormProps {
   onSuccess?: () => void;
@@ -85,6 +86,49 @@ export default function ParishionerForm({
 }: ParishionerFormProps) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const [isLoadingPostal, setIsLoadingPostal] = useState(false);
+
+  // 郵便番号から住所を検索する関数
+  const lookupPostalCode = async (postalCode: string) => {
+    if (!postalCode || postalCode.length < 7) return;
+    
+    // ハイフンを除去して7桁の数字のみにする
+    const cleanPostalCode = postalCode.replace(/[^\d]/g, '');
+    if (cleanPostalCode.length !== 7) return;
+
+    setIsLoadingPostal(true);
+    try {
+      // 日本郵便の郵便番号検索API
+      const response = await fetch(`https://api.zipaddress.net/?zipcode=${cleanPostalCode}`);
+      const data = await response.json();
+      
+      if (data.code === 200 && data.data) {
+        // 都道府県と市区町村を自動入力
+        form.setValue("prefecture", data.data.pref);
+        form.setValue("city", data.data.city + data.data.town);
+        
+        toast({
+          title: "住所自動入力",
+          description: "郵便番号から住所を自動入力しました",
+        });
+      } else {
+        toast({
+          title: "住所検索",
+          description: "該当する住所が見つかりませんでした",
+          variant: "destructive",
+        });
+      }
+    } catch (error) {
+      console.error("Postal code lookup error:", error);
+      toast({
+        title: "エラー",
+        description: "住所検索中にエラーが発生しました",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoadingPostal(false);
+    }
+  };
 
   const form = useForm<InsertParishioner>({
     resolver: zodResolver(insertParishionerSchema),
@@ -235,17 +279,34 @@ export default function ParishionerForm({
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div>
           <Label htmlFor="postalCode">郵便番号</Label>
-          <Input
-            id="postalCode"
-            {...form.register("postalCode")}
-            placeholder="123-4567"
-            className="mt-1"
-          />
+          <div className="relative">
+            <Input
+              id="postalCode"
+              {...form.register("postalCode")}
+              placeholder="123-4567"
+              className="mt-1"
+              onBlur={(e) => {
+                const value = e.target.value;
+                if (value && value.length >= 7) {
+                  lookupPostalCode(value);
+                }
+              }}
+              disabled={isLoadingPostal}
+            />
+            {isLoadingPostal && (
+              <div className="absolute right-3 top-1/2 transform -translate-y-1/2">
+                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-temple-green"></div>
+              </div>
+            )}
+          </div>
           {form.formState.errors.postalCode && (
             <p className="text-sm text-red-600 mt-1">
               {form.formState.errors.postalCode.message}
             </p>
           )}
+          <p className="text-xs text-gray-500 mt-1">
+            郵便番号を入力すると都道府県・市区町村が自動入力されます
+          </p>
         </div>
 
         <div>
