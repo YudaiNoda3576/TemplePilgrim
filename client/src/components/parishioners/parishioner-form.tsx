@@ -20,10 +20,10 @@ interface ParishionerFormProps {
 }
 
 const relationshipTypes = [
-  { value: "member", label: "檀家" },
-  { value: "family", label: "家族" },
-  { value: "supporter", label: "支援者" },
-  { value: "visitor", label: "来訪者" },
+  { value: "danka", label: "檀家" },
+  { value: "danto", label: "檀徒" },
+  { value: "shinto", label: "信徒" },
+  { value: "tadera", label: "他寺" },
   { value: "other", label: "その他" },
 ];
 
@@ -377,7 +377,7 @@ export default function ParishionerForm({
         <Label htmlFor="relationshipType">関係性 <span className="text-red-500">*</span></Label>
         <div className="mt-1">
           <Select
-            value={form.watch("relationshipType") || "member"}
+            value={form.watch("relationshipType") || "danka"}
             onValueChange={(value) => form.setValue("relationshipType", value)}
           >
             <SelectTrigger>
