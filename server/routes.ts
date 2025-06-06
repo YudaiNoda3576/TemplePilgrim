@@ -442,11 +442,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/visits", authenticateToken, async (req: AuthRequest, res: Response) => {
     try {
+      console.log("Visit creation request body:", req.body);
       const visitData = insertVisitSchema.parse(req.body);
+      console.log("Parsed visit data:", visitData);
       const visit = await storage.createVisit(visitData);
       res.status(201).json(visit);
     } catch (error) {
-      res.status(400).json({ message: "Invalid request data" });
+      console.error("Visit creation error:", error);
+      res.status(400).json({ message: "Invalid request data", error: error.message });
     }
   });
 
