@@ -28,12 +28,8 @@ export default function Parishioners() {
   });
 
   const { data: parishionerVisits, isLoading: isLoadingVisits } = useQuery<VisitWithRelations[]>({
-    queryKey: ["/api/visits", { parishionerId: viewingVisitsParishioner?.id }],
-    queryFn: async () => {
-      const response = await fetch(`/api/visits?parishionerId=${viewingVisitsParishioner?.id}`);
-      return response.json();
-    },
-    enabled: !!viewingVisitsParishioner?.id,
+    queryKey: ["/api/visits", "parishioner", viewingVisitsParishioner?.id],
+    enabled: !!viewingVisitsParishioner?.id && visitsDialogOpen,
   });
 
   const deleteParishionerMutation = useMutation({
@@ -374,6 +370,68 @@ export default function Parishioners() {
           )}
         </CardContent>
       </Card>
+
+      {/* Visits Dialog */}
+      <Dialog open={visitsDialogOpen} onOpenChange={setVisitsDialogOpen}>
+        <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center space-x-2">
+              <Calendar className="w-5 h-5 text-temple-blue" />
+              <span>
+                {viewingVisitsParishioner?.familyName} {viewingVisitsParishioner?.firstName}さんのお参り記録
+              </span>
+            </DialogTitle>
+          </DialogHeader>
+          
+          <div className="space-y-4">
+            {isLoadingVisits ? (
+              <div className="space-y-3">
+                {[...Array(3)].map((_, i) => (
+                  <div key={i} className="animate-pulse">
+                    <div className="h-20 bg-gray-200 rounded"></div>
+                  </div>
+                ))}
+              </div>
+            ) : parishionerVisits && parishionerVisits.length > 0 ? (
+              <div className="space-y-3">
+                {parishionerVisits.map((visit) => (
+                  <div key={visit.id} className="border rounded-lg p-4 space-y-2">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center space-x-2">
+                        <span className="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-800">
+                          {visit.visitType.replace(/_/g, ' ')}
+                        </span>
+                        <span className="text-sm font-medium">
+                          {format(new Date(visit.visitedAt), "yyyy年M月d日 HH:mm")}
+                        </span>
+                      </div>
+                      <span className="text-sm text-gray-500">
+                        対応: {visit.staff.lastName} {visit.staff.firstName}
+                      </span>
+                    </div>
+                    {visit.remarks && (
+                      <div className="text-sm text-gray-600 bg-gray-50 rounded p-2">
+                        <span className="font-medium">備考: </span>
+                        {visit.remarks}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="text-center py-8">
+                <Calendar className="w-12 h-12 mx-auto text-gray-300 mb-4" />
+                <h3 className="text-lg font-medium text-gray-900 mb-2">
+                  お参り記録がありません
+                </h3>
+                <p className="text-gray-500">
+                  {viewingVisitsParishioner?.familyName} {viewingVisitsParishioner?.firstName}さんのお参り記録はまだ登録されていません。
+                </p>
+              </div>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
