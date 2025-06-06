@@ -1,4 +1,4 @@
-import { pgTable, text, serial, integer, boolean, timestamp, varchar } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, boolean, timestamp, varchar, unique } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 import { relations } from "drizzle-orm";
@@ -19,7 +19,6 @@ export const temples = pgTable("temples", {
 
 export const users = pgTable("users", {
   id: serial("id").primaryKey(),
-  templeId: integer("temple_id").references(() => temples.id).notNull(),
   lastName: text("last_name").notNull(), // 苗字
   lastNameKana: text("last_name_kana").notNull(), // 苗字かな
   firstName: text("first_name").notNull(), // 名前
@@ -28,13 +27,24 @@ export const users = pgTable("users", {
   gender: text("gender").notNull(), // "male" or "female"
   email: text("email").notNull().unique(),
   password: text("password").notNull(),
-  role: text("role").notNull().default("staff"), // "admin" or "staff"
   isActive: boolean("is_active").notNull().default(true),
   inviteToken: text("invite_token"),
   inviteExpires: timestamp("invite_expires"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
+
+// 中間テーブル：ユーザーと寺院のN:N関係
+export const templeUsers = pgTable("temple_users", {
+  id: serial("id").primaryKey(),
+  templeId: integer("temple_id").references(() => temples.id).notNull(),
+  userId: integer("user_id").references(() => users.id).notNull(),
+  role: text("role").notNull().default("staff"), // "admin" or "staff"
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+}, (table) => ({
+  // ユニーク制約：同じユーザーが同じ寺院に重複して登録されないように
+  uniqueTempleUser: unique().on(table.templeId, table.userId),
+}));
 
 export const parishioners = pgTable("parishioners", {
   id: serial("id").primaryKey(),
@@ -86,14 +96,22 @@ export const events = pgTable("events", {
 
 // Relations
 export const templesRelations = relations(temples, ({ many }) => ({
-  users: many(users),
+  templeUsers: many(templeUsers),
   parishioners: many(parishioners),
 }));
 
-export const usersRelations = relations(users, ({ one }) => ({
+export const usersRelations = relations(users, ({ many }) => ({
+  templeUsers: many(templeUsers),
+}));
+
+export const templeUsersRelations = relations(templeUsers, ({ one }) => ({
   temple: one(temples, {
-    fields: [users.templeId],
+    fields: [templeUsers.templeId],
     references: [temples.id],
+  }),
+  user: one(users, {
+    fields: [templeUsers.userId],
+    references: [users.id],
   }),
 }));
 
@@ -115,8 +133,11 @@ export const insertUserSchema = createInsertSchema(users).omit({
   id: true,
   createdAt: true,
   updatedAt: true,
-}).extend({
-  templeId: z.number().optional(),
+});
+
+export const insertTempleUserSchema = createInsertSchema(templeUsers).omit({
+  id: true,
+  createdAt: true,
 });
 
 export const insertParishionerSchema = createInsertSchema(parishioners).omit({
@@ -179,8 +200,10 @@ export const inviteStaffSchema = z.object({
 // Types
 export type Temple = typeof temples.$inferSelect;
 export type InsertTemple = z.infer<typeof insertTempleSchema>;
-export type User = typeof users.$inferSelect & { name?: string };
+export type User = typeof users.$inferSelect & { name?: string; role?: string };
 export type InsertUser = z.infer<typeof insertUserSchema>;
+export type TempleUser = typeof templeUsers.$inferSelect;
+export type InsertTempleUser = z.infer<typeof insertTempleUserSchema>;
 export type Parishioner = typeof parishioners.$inferSelect;
 export type InsertParishioner = z.infer<typeof insertParishionerSchema>;
 export type Visit = typeof visits.$inferSelect;
