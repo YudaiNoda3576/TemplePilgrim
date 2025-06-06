@@ -29,6 +29,10 @@ export default function Parishioners() {
 
   const { data: parishionerVisits, isLoading: isLoadingVisits } = useQuery<VisitWithRelations[]>({
     queryKey: ["/api/visits", "parishioner", viewingVisitsParishioner?.id],
+    queryFn: async () => {
+      if (!viewingVisitsParishioner?.id) return [];
+      return await apiRequest("GET", `/api/visits?parishionerId=${viewingVisitsParishioner.id}`);
+    },
     enabled: !!viewingVisitsParishioner?.id && visitsDialogOpen,
   });
 

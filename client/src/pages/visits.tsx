@@ -10,14 +10,21 @@ import VisitForm from "@/components/visits/visit-form";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
-import { Plus, Search, Edit, Trash2, Calendar, User } from "lucide-react";
-import type { VisitWithRelations } from "@shared/schema";
+import { Plus, Search, Edit, Trash2, Calendar, User, Mail, Phone, MapPin, Users } from "lucide-react";
+import type { VisitWithRelations, User as UserType } from "@shared/schema";
 
 export default function Visits() {
   const [searchQuery, setSearchQuery] = useState("");
   const [visitDialogOpen, setVisitDialogOpen] = useState(false);
+  const [userDetailsDialogOpen, setUserDetailsDialogOpen] = useState(false);
+  const [selectedUser, setSelectedUser] = useState<UserType | null>(null);
   const { toast } = useToast();
   const queryClient = useQueryClient();
+
+  const handleUserClick = (user: UserType) => {
+    setSelectedUser(user);
+    setUserDetailsDialogOpen(true);
+  };
 
   const { data: visits, isLoading } = useQuery<VisitWithRelations[]>({
     queryKey: ["/api/visits"],
@@ -159,7 +166,14 @@ export default function Visits() {
                       <TableCell>
                         {format(new Date(visit.visitedAt), "yyyy年M月d日 HH:mm")}
                       </TableCell>
-                      <TableCell>{visit.staff.lastName} {visit.staff.firstName}</TableCell>
+                      <TableCell>
+                        <button
+                          onClick={() => handleUserClick(visit.staff)}
+                          className="text-left hover:text-temple-blue hover:underline focus:outline-none focus:text-temple-blue transition-colors duration-150 cursor-pointer"
+                        >
+                          {visit.staff.lastName} {visit.staff.firstName}
+                        </button>
+                      </TableCell>
                       <TableCell className="max-w-xs truncate">
                         {visit.remarks || "—"}
                       </TableCell>
@@ -249,7 +263,12 @@ export default function Visits() {
                     </div>
                     <div>
                       <span className="text-gray-500">対応:</span>
-                      <span className="ml-1 font-medium">{visit.staff.name}</span>
+                      <button
+                        onClick={() => handleUserClick(visit.staff)}
+                        className="ml-1 font-medium hover:text-temple-blue hover:underline focus:outline-none focus:text-temple-blue transition-colors duration-150 cursor-pointer"
+                      >
+                        {visit.staff.lastName} {visit.staff.firstName}
+                      </button>
                     </div>
                   </div>
                   
@@ -271,6 +290,111 @@ export default function Visits() {
           )}
         </CardContent>
       </Card>
+
+      {/* User Details Modal */}
+      <Dialog open={userDetailsDialogOpen} onOpenChange={setUserDetailsDialogOpen}>
+        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center space-x-2">
+              <Users className="w-5 h-5 text-temple-blue" />
+              <span>ユーザー詳細情報</span>
+            </DialogTitle>
+          </DialogHeader>
+          
+          {selectedUser && (
+            <div className="space-y-6">
+              {/* Basic Information */}
+              <div className="bg-gray-50 p-4 rounded-lg">
+                <h3 className="text-lg font-semibold text-gray-900 mb-3 flex items-center">
+                  <User className="w-5 h-5 mr-2 text-temple-blue" />
+                  基本情報
+                </h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="text-sm font-medium text-gray-500">氏名</label>
+                    <p className="text-gray-900 font-medium">
+                      {selectedUser.lastName} {selectedUser.firstName}
+                    </p>
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium text-gray-500">氏名（フリガナ）</label>
+                    <p className="text-gray-900">
+                      {selectedUser.lastNameKana} {selectedUser.firstNameKana}
+                    </p>
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium text-gray-500">年齢</label>
+                    <p className="text-gray-900">{selectedUser.age}歳</p>
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium text-gray-500">性別</label>
+                    <p className="text-gray-900">{selectedUser.gender}</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Contact Information */}
+              <div className="bg-gray-50 p-4 rounded-lg">
+                <h3 className="text-lg font-semibold text-gray-900 mb-3 flex items-center">
+                  <Mail className="w-5 h-5 mr-2 text-temple-blue" />
+                  連絡先情報
+                </h3>
+                <div className="space-y-3">
+                  <div>
+                    <label className="text-sm font-medium text-gray-500">メールアドレス</label>
+                    <p className="text-gray-900">{selectedUser.email || "未登録"}</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Account Information */}
+              <div className="bg-gray-50 p-4 rounded-lg">
+                <h3 className="text-lg font-semibold text-gray-900 mb-3 flex items-center">
+                  <Users className="w-5 h-5 mr-2 text-temple-blue" />
+                  アカウント情報
+                </h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="text-sm font-medium text-gray-500">アカウント状態</label>
+                    <p className="text-gray-900">
+                      <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
+                        selectedUser.isActive 
+                          ? 'bg-green-100 text-green-800' 
+                          : 'bg-red-100 text-red-800'
+                      }`}>
+                        {selectedUser.isActive ? '有効' : '無効'}
+                      </span>
+                    </p>
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium text-gray-500">登録日</label>
+                    <p className="text-gray-900">
+                      {format(new Date(selectedUser.createdAt), "yyyy年M月d日")}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Additional Information */}
+              {selectedUser.inviteToken && (
+                <div className="bg-yellow-50 p-4 rounded-lg border border-yellow-200">
+                  <h3 className="text-lg font-semibold text-yellow-800 mb-2">
+                    招待状態
+                  </h3>
+                  <p className="text-yellow-700 text-sm">
+                    このユーザーは招待中です。
+                    {selectedUser.inviteExpires && (
+                      <span className="block mt-1">
+                        有効期限: {format(new Date(selectedUser.inviteExpires), "yyyy年M月d日 HH:mm")}
+                      </span>
+                    )}
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
