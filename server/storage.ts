@@ -1,8 +1,9 @@
 import bcrypt from "bcrypt";
 import { 
-  temples, users, parishioners, visits, memorialRecords, events,
+  temples, users, templeUsers, parishioners, visits, memorialRecords, events,
   type Temple, type InsertTemple,
   type User, type InsertUser, 
+  type TempleUser, type InsertTempleUser,
   type Parishioner, type InsertParishioner,
   type Visit, type InsertVisit, type VisitWithRelations,
   type MemorialRecord, type InsertMemorialRecord, type MemorialRecordWithParishioner,
@@ -90,7 +91,6 @@ export class DatabaseStorage implements IStorage {
     const [user] = await db
       .insert(users)
       .values({
-        templeId: temple.id,
         lastName: userData.lastName,
         lastNameKana: userData.lastNameKana,
         firstName: userData.firstName,
@@ -99,11 +99,22 @@ export class DatabaseStorage implements IStorage {
         gender: userData.gender,
         email: userData.email,
         password: hashedPassword,
-        role: "admin",
       })
       .returning();
 
-    return { temple, user };
+    // Create temple-user relationship
+    await db
+      .insert(templeUsers)
+      .values({
+        templeId: temple.id,
+        userId: user.id,
+        role: "admin",
+      });
+
+    return { 
+      temple, 
+      user: { ...user, name: `${user.lastName} ${user.firstName}`, role: "admin" }
+    };
   }
 
   // Temple methods
@@ -129,11 +140,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createUser(userData: InsertUser): Promise<User> {
-    const userDataWithTemple = {
-      ...userData,
-      templeId: userData.templeId || 1
-    };
-    const [user] = await db.insert(users).values(userDataWithTemple).returning();
+    const [user] = await db.insert(users).values(userData).returning();
     return { ...user, name: `${user.lastName} ${user.firstName}` };
   }
 
