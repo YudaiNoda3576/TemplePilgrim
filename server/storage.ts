@@ -144,7 +144,11 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getAllStaff(): Promise<User[]> {
-    return await db.select().from(users);
+    const rawUsers = await db.select().from(users);
+    return rawUsers.map(user => ({
+      ...user,
+      name: `${user.lastName} ${user.firstName}`
+    }));
   }
 
   // Parishioner methods - Placeholder implementations

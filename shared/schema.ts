@@ -178,7 +178,7 @@ export const inviteStaffSchema = z.object({
 // Types
 export type Temple = typeof temples.$inferSelect;
 export type InsertTemple = z.infer<typeof insertTempleSchema>;
-export type User = typeof users.$inferSelect;
+export type User = typeof users.$inferSelect & { name?: string };
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type Parishioner = typeof parishioners.$inferSelect;
 export type InsertParishioner = z.infer<typeof insertParishionerSchema>;
