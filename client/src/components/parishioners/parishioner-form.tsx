@@ -297,12 +297,12 @@ export default function ParishionerForm({
                 }
               }}
               disabled={isLoadingPostal || !form.watch("postalCode")}
-              className="px-4"
+              className="px-3 whitespace-nowrap"
             >
               {isLoadingPostal ? (
                 <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-current"></div>
               ) : (
-                "検索"
+                "郵便番号から検索"
               )}
             </Button>
           </div>
