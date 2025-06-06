@@ -45,9 +45,9 @@ export default function Visits() {
   });
 
   const filteredVisits = visits?.filter(visit =>
-    visit.parishioner.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    `${visit.parishioner.familyName} ${visit.parishioner.firstName}`.toLowerCase().includes(searchQuery.toLowerCase()) ||
     visit.visitType.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    visit.staff.name.toLowerCase().includes(searchQuery.toLowerCase())
+    `${visit.staff.lastName} ${visit.staff.firstName}`.toLowerCase().includes(searchQuery.toLowerCase())
   ) || [];
 
   return (
@@ -148,7 +148,7 @@ export default function Visits() {
                             <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
                               <User className="w-4 h-4 text-temple-blue" />
                             </div>
-                            <span className="font-medium">{visit.parishioner.name}</span>
+                            <span className="font-medium">{visit.parishioner.familyName} {visit.parishioner.firstName}</span>
                           </div>
                       </TableCell>
                       <TableCell>
@@ -159,7 +159,7 @@ export default function Visits() {
                       <TableCell>
                         {format(new Date(visit.visitedAt), "yyyy年M月d日 HH:mm")}
                       </TableCell>
-                      <TableCell>{visit.staff.name}</TableCell>
+                      <TableCell>{visit.staff.lastName} {visit.staff.firstName}</TableCell>
                       <TableCell className="max-w-xs truncate">
                         {visit.remarks || "—"}
                       </TableCell>
@@ -209,7 +209,7 @@ export default function Visits() {
                       <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
                         <User className="w-4 h-4 text-temple-blue" />
                       </div>
-                      <span className="font-medium">{visit.parishioner.name}</span>
+                      <span className="font-medium">{visit.parishioner.familyName} {visit.parishioner.firstName}</span>
                     </div>
                     <div className="flex items-center space-x-2">
                       <Button variant="ghost" size="sm">
