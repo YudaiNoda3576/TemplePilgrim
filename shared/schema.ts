@@ -190,6 +190,28 @@ export const insertEventSchema = createInsertSchema(events).omit({
   id: true,
   createdAt: true,
   updatedAt: true,
+}).extend({
+  title: z.string().min(1, "タイトルは必須です"),
+  startTime: z.union([
+    z.string().transform((str) => new Date(str)),
+    z.date()
+  ], { 
+    errorMap: () => ({ message: "開始時間を正しく入力してください" })
+  }),
+  endTime: z.union([
+    z.string().transform((str) => new Date(str)),
+    z.date()
+  ], { 
+    errorMap: () => ({ message: "終了時間を正しく入力してください" })
+  }),
+  eventType: z.string().min(1, "イベント種別を選択してください"),
+  createdBy: z.number({ errorMap: () => ({ message: "作成者情報が必要です" }) }),
+  parishionerId: z.number().optional(),
+  description: z.string().optional(),
+  location: z.string().optional(),
+  isRecurring: z.boolean().optional(),
+  recurrencePattern: z.string().optional(),
+  color: z.string().optional(),
 });
 
 // Registration schemas

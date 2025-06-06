@@ -603,11 +603,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/events", authenticateToken, async (req: AuthRequest, res: Response) => {
     try {
-      const eventData = { ...req.body, createdBy: req.user!.id };
+      console.log("Event creation request body:", req.body);
+      const eventData = insertEventSchema.parse({ ...req.body, createdBy: req.user!.id });
+      console.log("Parsed event data:", eventData);
       const event = await storage.createEvent(eventData);
       res.status(201).json(event);
     } catch (error: any) {
-      res.status(500).json({ error: error.message });
+      console.error("Event creation error:", error);
+      res.status(400).json({ message: "Invalid request data", error: error.message });
     }
   });
 
