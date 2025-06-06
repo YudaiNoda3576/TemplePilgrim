@@ -214,7 +214,42 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getAllVisits(): Promise<VisitWithRelations[]> {
-    return [];
+    const result = await db
+      .select({
+        id: visits.id,
+        parishionerId: visits.parishionerId,
+        staffId: visits.staffId,
+        visitedAt: visits.visitedAt,
+        visitType: visits.visitType,
+        remarks: visits.remarks,
+        createdAt: visits.createdAt,
+        parishioner: {
+          id: parishioners.id,
+          name: parishioners.name,
+          templeId: parishioners.templeId,
+        },
+        staff: {
+          id: users.id,
+          lastName: users.lastName,
+          firstName: users.firstName,
+          email: users.email,
+        }
+      })
+      .from(visits)
+      .leftJoin(parishioners, eq(visits.parishionerId, parishioners.id))
+      .leftJoin(users, eq(visits.staffId, users.id));
+
+    return result.map(row => ({
+      id: row.id,
+      parishionerId: row.parishionerId,
+      staffId: row.staffId,
+      visitedAt: row.visitedAt,
+      visitType: row.visitType,
+      remarks: row.remarks,
+      createdAt: row.createdAt,
+      parishioner: row.parishioner!,
+      staff: row.staff!,
+    }));
   }
 
   async getVisitsByParishioner(parishionerId: number): Promise<VisitWithRelations[]> {
@@ -251,7 +286,34 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getAllMemorialRecords(): Promise<MemorialRecordWithParishioner[]> {
-    return [];
+    const result = await db
+      .select({
+        id: memorialRecords.id,
+        parishionerId: memorialRecords.parishionerId,
+        posthumousName: memorialRecords.posthumousName,
+        secularName: memorialRecords.secularName,
+        deathDate: memorialRecords.deathDate,
+        remarks: memorialRecords.remarks,
+        createdAt: memorialRecords.createdAt,
+        parishioner: {
+          id: parishioners.id,
+          name: parishioners.name,
+          templeId: parishioners.templeId,
+        }
+      })
+      .from(memorialRecords)
+      .leftJoin(parishioners, eq(memorialRecords.parishionerId, parishioners.id));
+
+    return result.map(row => ({
+      id: row.id,
+      parishionerId: row.parishionerId,
+      posthumousName: row.posthumousName,
+      secularName: row.secularName,
+      deathDate: row.deathDate,
+      remarks: row.remarks,
+      createdAt: row.createdAt,
+      parishioner: row.parishioner!,
+    }));
   }
 
   async getMemorialRecordsByParishioner(parishionerId: number): Promise<MemorialRecord[]> {
