@@ -278,10 +278,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Dashboard stats
   app.get("/api/dashboard/stats", authenticateToken, async (req: AuthRequest, res: Response) => {
     try {
+      console.log("Fetching dashboard stats...");
+      
       const allVisits = await storage.getAllVisits();
+      console.log("Visits fetched:", allVisits.length);
+      
       const allParishioners = await storage.getAllParishioners();
+      console.log("Parishioners fetched:", allParishioners.length);
+      
       const allMemorialRecords = await storage.getAllMemorialRecords();
+      console.log("Memorial records fetched:", allMemorialRecords.length);
+      
       const allStaff = await storage.getAllStaff();
+      console.log("Staff fetched:", allStaff.length);
 
       const today = new Date();
       today.setHours(0, 0, 0, 0);
@@ -293,13 +302,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return visitDate >= today && visitDate < tomorrow;
       });
 
-      res.json({
+      const stats = {
         todayVisits: todayVisits.length,
         totalParishioners: allParishioners.length,
         memorialRecords: allMemorialRecords.length,
         activeStaff: allStaff.filter(s => s.isActive).length,
-      });
+      };
+      
+      console.log("Stats calculated:", stats);
+      res.json(stats);
     } catch (error) {
+      console.error("Dashboard stats error:", error);
       res.status(500).json({ message: "Server error" });
     }
   });
