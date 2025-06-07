@@ -211,6 +211,12 @@ export class DatabaseStorage implements IStorage {
   }
 
   async deleteParishioner(id: number): Promise<boolean> {
+    // Delete all related records first (CASCADE delete behavior)
+    await db.delete(visits).where(eq(visits.parishionerId, id));
+    await db.delete(memorialRecords).where(eq(memorialRecords.parishionerId, id));
+    await db.delete(events).where(eq(events.parishionerId, id));
+    
+    // Finally delete the parishioner
     const result = await db.delete(parishioners).where(eq(parishioners.id, id));
     return (result.rowCount ?? 0) > 0;
   }
@@ -582,6 +588,30 @@ export class MemStorage implements IStorage {
   }
 
   async deleteParishioner(id: number): Promise<boolean> {
+    // Delete all related records first (CASCADE delete behavior)
+    
+    // Delete visits for this parishioner
+    for (const [visitId, visit] of this.visits) {
+      if (visit.parishionerId === id) {
+        this.visits.delete(visitId);
+      }
+    }
+    
+    // Delete memorial records for this parishioner
+    for (const [recordId, record] of this.memorialRecords) {
+      if (record.parishionerId === id) {
+        this.memorialRecords.delete(recordId);
+      }
+    }
+    
+    // Delete events for this parishioner
+    for (const [eventId, event] of this.events) {
+      if (event.parishionerId === id) {
+        this.events.delete(eventId);
+      }
+    }
+    
+    // Finally delete the parishioner
     return this.parishioners.delete(id);
   }
 

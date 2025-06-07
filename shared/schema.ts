@@ -95,7 +95,7 @@ export const events = pgTable("events", {
   endTime: timestamp("end_time").notNull(),
   location: text("location"),
   eventType: text("event_type").notNull(), // 'ceremony', 'meeting', 'memorial', 'maintenance', 'other'
-  parishionerId: integer("parishioner_id").references(() => parishioners.id),
+  parishionerId: integer("parishioner_id").references(() => parishioners.id, { onDelete: "cascade" }),
   createdBy: integer("created_by").references(() => users.id).notNull(),
   isAllDay: boolean("is_all_day").default(false).notNull(),
   recurrence: text("recurrence"), // 'daily', 'weekly', 'monthly', 'yearly', null
