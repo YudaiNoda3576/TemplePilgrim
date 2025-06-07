@@ -701,20 +701,42 @@ export class MemStorage implements IStorage {
   }
 
   async getAllVisits(): Promise<VisitWithRelations[]> {
-    return Array.from(this.visits.values()).map(visit => ({
-      ...visit,
-      parishioner: this.parishioners.get(visit.parishionerId)!,
-      staff: this.users.get(visit.staffId)!,
-    })).filter(v => v.parishioner && v.staff);
+    return Array.from(this.visits.values()).map(visit => {
+      const parishioner = this.parishioners.get(visit.parishionerId);
+      const staff = this.users.get(visit.staffId);
+      
+      return {
+        ...visit,
+        parishioner: parishioner!,
+        staff: staff || {
+          id: 0,
+          lastName: "未設定",
+          firstName: "スタッフ",
+          email: "",
+          role: "staff"
+        } as any,
+      };
+    }).filter(v => v.parishioner);
   }
 
   async getVisitsByParishioner(parishionerId: number): Promise<VisitWithRelations[]> {
     const visits = Array.from(this.visits.values()).filter(v => v.parishionerId === parishionerId);
-    return visits.map(visit => ({
-      ...visit,
-      parishioner: this.parishioners.get(visit.parishionerId)!,
-      staff: this.users.get(visit.staffId)!,
-    })).filter(v => v.parishioner && v.staff);
+    return visits.map(visit => {
+      const parishioner = this.parishioners.get(visit.parishionerId);
+      const staff = this.users.get(visit.staffId);
+      
+      return {
+        ...visit,
+        parishioner: parishioner!,
+        staff: staff || {
+          id: 0,
+          lastName: "未設定",
+          firstName: "スタッフ",
+          email: "",
+          role: "staff"
+        } as any,
+      };
+    }).filter(v => v.parishioner);
   }
 
   async getVisitsByStaff(staffId: number): Promise<VisitWithRelations[]> {
