@@ -90,7 +90,7 @@ export default function VisitForm({ onSuccess, onCancel, initialData }: VisitFor
             <SelectContent>
               {parishioners?.map((parishioner) => (
                 <SelectItem key={parishioner.id} value={parishioner.id.toString()}>
-                  {parishioner.name}
+                  {parishioner.familyName} {parishioner.firstName}
                 </SelectItem>
               ))}
             </SelectContent>
