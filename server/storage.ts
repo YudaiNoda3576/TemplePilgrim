@@ -350,27 +350,20 @@ export class DatabaseStorage implements IStorage {
         posthumousName: memorialRecords.posthumousName,
         secularName: memorialRecords.secularName,
         deathDate: memorialRecords.deathDate,
+        relationship: memorialRecords.relationship,
         remarks: memorialRecords.remarks,
         createdAt: memorialRecords.createdAt,
         parishioner: {
           id: parishioners.id,
-          name: parishioners.name,
+          familyName: parishioners.familyName,
+          firstName: parishioners.firstName,
           templeId: parishioners.templeId,
         }
       })
       .from(memorialRecords)
       .leftJoin(parishioners, eq(memorialRecords.parishionerId, parishioners.id));
 
-    return result.map(row => ({
-      id: row.id,
-      parishionerId: row.parishionerId,
-      posthumousName: row.posthumousName,
-      secularName: row.secularName,
-      deathDate: row.deathDate,
-      remarks: row.remarks,
-      createdAt: row.createdAt,
-      parishioner: row.parishioner!,
-    }));
+    return result;
   }
 
   async getMemorialRecordsByParishioner(parishionerId: number): Promise<MemorialRecord[]> {
@@ -413,6 +406,7 @@ export class DatabaseStorage implements IStorage {
         location: events.location,
         eventType: events.eventType,
         parishionerId: events.parishionerId,
+        createdBy: events.createdBy,
         isAllDay: events.isAllDay,
         recurrence: events.recurrence,
         color: events.color,
@@ -426,7 +420,8 @@ export class DatabaseStorage implements IStorage {
         },
         parishioner: {
           id: parishioners.id,
-          name: parishioners.name,
+          familyName: parishioners.familyName,
+          firstName: parishioners.firstName,
         }
       })
       .from(events)
@@ -481,11 +476,13 @@ export class DatabaseStorage implements IStorage {
 }
 
 export class MemStorage implements IStorage {
+  private temples: Map<number, Temple>;
   private users: Map<number, User>;
   private parishioners: Map<number, Parishioner>;
   private visits: Map<number, Visit>;
   private memorialRecords: Map<number, MemorialRecord>;
   private events: Map<number, Event>;
+  private currentTempleId: number = 1;
   private currentUserId: number = 1;
   private currentParishionerId: number = 1;
   private currentVisitId: number = 1;
@@ -493,6 +490,7 @@ export class MemStorage implements IStorage {
   private currentEventId: number = 1;
 
   constructor() {
+    this.temples = new Map();
     this.users = new Map();
     this.parishioners = new Map();
     this.visits = new Map();
@@ -815,4 +813,4 @@ export class MemStorage implements IStorage {
   }
 }
 
-export const storage = new DatabaseStorage();
+export const storage = new MemStorage();
