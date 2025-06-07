@@ -16,17 +16,47 @@ interface LoginCredentials {
 }
 
 export function useAuth() {
-  const [token, setToken] = useState<string | null>(
-    localStorage.getItem("temple_auth_token")
-  );
+  const [user, setUser] = useState<User | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [token, setToken] = useState<string | null>(null);
   const queryClient = useQueryClient();
 
-  const { data: user, isLoading, refetch } = useQuery({
-    queryKey: ["/api/auth/me"],
-    enabled: !!token,
-    retry: false,
-    refetchOnWindowFocus: false,
-  });
+  // Initialize authentication state on mount
+  useEffect(() => {
+    const initAuth = async () => {
+      try {
+        const storedToken = localStorage.getItem("temple_auth_token");
+        if (!storedToken) {
+          setIsLoading(false);
+          return;
+        }
+
+        // Validate token by fetching user data
+        const response = await fetch("/api/auth/me", {
+          headers: {
+            Authorization: `Bearer ${storedToken}`,
+            "Content-Type": "application/json",
+          },
+        });
+
+        if (response.ok) {
+          const userData = await response.json();
+          setUser(userData);
+          setToken(storedToken);
+        } else {
+          // Token is invalid, clear it
+          localStorage.removeItem("temple_auth_token");
+        }
+      } catch (error) {
+        console.error("Auth initialization error:", error);
+        localStorage.removeItem("temple_auth_token");
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    initAuth();
+  }, []);
 
   const loginMutation = useMutation({
     mutationFn: async (credentials: LoginCredentials) => {
@@ -36,9 +66,8 @@ export function useAuth() {
     onSuccess: (data) => {
       localStorage.setItem("temple_auth_token", data.token);
       setToken(data.token);
-      // Clear all queries and refetch
+      setUser(data.user);
       queryClient.clear();
-      queryClient.invalidateQueries({ queryKey: ["/api/auth/me"] });
     },
   });
 
