@@ -4,9 +4,10 @@ import { apiRequest } from "@/lib/queryClient";
 
 interface User {
   id: number;
-  name: string;
+  lastName: string;
+  firstName: string;
   email: string;
-  role: string;
+  role?: string;
 }
 
 interface LoginCredentials {
@@ -23,6 +24,8 @@ export function useAuth() {
   const { data: user, isLoading, refetch } = useQuery({
     queryKey: ["/api/auth/me"],
     enabled: !!token,
+    retry: false,
+    refetchOnWindowFocus: false,
   });
 
   const loginMutation = useMutation({

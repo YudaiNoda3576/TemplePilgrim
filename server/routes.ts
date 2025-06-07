@@ -161,7 +161,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const token = jwt.sign(
-        { userId: user.id, email: user.email, role: user.role },
+        { userId: user.id, email: user.email, role: "admin" },
         JWT_SECRET,
         { expiresIn: "24h" }
       );
@@ -173,7 +173,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           lastName: user.lastName,
           firstName: user.firstName,
           email: user.email,
-          role: user.role,
+          role: "admin",
         },
       });
     } catch (error) {
