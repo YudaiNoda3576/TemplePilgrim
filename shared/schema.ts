@@ -68,8 +68,8 @@ export const parishioners = pgTable("parishioners", {
 
 export const visits = pgTable("visits", {
   id: serial("id").primaryKey(),
-  parishionerId: integer("parishioner_id").notNull(),
-  staffId: integer("staff_id").notNull(),
+  parishionerId: integer("parishioner_id").references(() => parishioners.id, { onDelete: "cascade" }).notNull(),
+  staffId: integer("staff_id").references(() => users.id).notNull(),
   visitedAt: timestamp("visited_at").notNull(),
   visitType: text("visit_type").notNull(),
   remarks: text("remarks"),
@@ -78,7 +78,7 @@ export const visits = pgTable("visits", {
 
 export const memorialRecords = pgTable("memorial_records", {
   id: serial("id").primaryKey(),
-  parishionerId: integer("parishioner_id").notNull(),
+  parishionerId: integer("parishioner_id").references(() => parishioners.id, { onDelete: "cascade" }).notNull(),
   posthumousName: text("posthumous_name").notNull(),
   secularName: text("secular_name").notNull(),
   deathDate: timestamp("death_date").notNull(),
