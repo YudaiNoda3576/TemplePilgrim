@@ -500,20 +500,93 @@ export class MemStorage implements IStorage {
   }
 
   private async initializeDefaultData() {
+    // Create default temple
+    const temple: Temple = {
+      id: 1,
+      name: "サンプル寺院",
+      postalCode: "100-0001",
+      prefecture: "東京都",
+      city: "千代田区",
+      address: "千代田1-1-1",
+      phone: "03-1234-5678",
+      email: "info@temple.jp",
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    this.temples.set(temple.id, temple);
+
     // Create default admin user
     const hashedPassword = await bcrypt.hash("admin123", 10);
     const adminUser: User = {
       id: this.currentUserId++,
-      name: "Temple Administrator",
+      lastName: "管理者",
+      lastNameKana: "カンリシャ",
+      firstName: "寺院",
+      firstNameKana: "ジイン",
+      age: 45,
+      gender: "男性",
       email: "admin@temple.org",
       password: hashedPassword,
-      role: "admin",
       isActive: true,
       inviteToken: null,
       inviteExpires: null,
       createdAt: new Date(),
+      updatedAt: new Date(),
     };
     this.users.set(adminUser.id, adminUser);
+  }
+
+  // Temple methods
+  async registerTempleAndUser(templeData: TempleRegistration, userData: UserRegistration): Promise<{ temple: Temple; user: User }> {
+    const temple: Temple = {
+      id: this.currentTempleId++,
+      name: templeData.name,
+      postalCode: templeData.postalCode,
+      prefecture: templeData.prefecture,
+      city: templeData.city,
+      address: templeData.address,
+      phone: templeData.phone,
+      email: templeData.email,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    this.temples.set(temple.id, temple);
+
+    const hashedPassword = await bcrypt.hash(userData.password, 10);
+    const user: User = {
+      id: this.currentUserId++,
+      lastName: userData.lastName,
+      lastNameKana: userData.lastNameKana,
+      firstName: userData.firstName,
+      firstNameKana: userData.firstNameKana,
+      age: userData.age,
+      gender: userData.gender,
+      email: userData.email,
+      password: hashedPassword,
+      isActive: true,
+      inviteToken: null,
+      inviteExpires: null,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    this.users.set(user.id, user);
+
+    return { temple, user };
+  }
+
+  async getTemple(id: number): Promise<Temple | undefined> {
+    return this.temples.get(id);
+  }
+
+  async createTemple(templeData: InsertTemple): Promise<Temple> {
+    const temple: Temple = {
+      id: this.currentTempleId++,
+      ...templeData,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    this.temples.set(temple.id, temple);
+    return temple;
   }
 
   // User methods
