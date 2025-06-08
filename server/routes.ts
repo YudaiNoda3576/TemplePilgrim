@@ -210,7 +210,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/staff", authenticateToken, requireAdmin, async (req: AuthRequest, res: Response) => {
     try {
       const staff = await storage.getAllStaff();
-      const staffWithoutPasswords = staff.map(({ password, ...user }) => user);
+      const staffWithoutPasswords = staff.map(({ password, ...user }) => ({
+        ...user,
+        role: user.email === "admin@temple.org" ? "admin" : "staff" // Assign roles based on email for now
+      }));
       res.json(staffWithoutPasswords);
     } catch (error) {
       res.status(500).json({ message: "Server error" });

@@ -102,11 +102,13 @@ export default function Staff() {
     );
   }
 
-  const filteredStaff = staff?.filter(member =>
-    member.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    member.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    member.role.toLowerCase().includes(searchQuery.toLowerCase())
-  ) || [];
+  const filteredStaff = staff?.filter(member => {
+    const fullName = `${member.lastName || ''} ${member.firstName || ''}`.trim();
+    const query = searchQuery.toLowerCase();
+    return fullName.toLowerCase().includes(query) ||
+           (member.email || '').toLowerCase().includes(query) ||
+           (member.role || '').toLowerCase().includes(query);
+  }) || [];
 
   const getRoleBadge = (role: string) => {
     return role === "admin" 
@@ -289,7 +291,7 @@ export default function Staff() {
                             <User className="w-5 h-5 text-temple-red" />
                           </div>
                           <div>
-                            <div className="font-medium text-gray-900">{member.name}</div>
+                            <div className="font-medium text-gray-900">{`${member.lastName || ''} ${member.firstName || ''}`.trim()}</div>
                           </div>
                         </div>
                       </TableCell>
@@ -300,8 +302,8 @@ export default function Staff() {
                         </div>
                       </TableCell>
                       <TableCell>
-                        <Badge className={getRoleBadge(member.role)}>
-                          {member.role === "admin" ? (
+                        <Badge className={getRoleBadge(member.role || "staff")}>
+                          {(member.role || "staff") === "admin" ? (
                             <>
                               <Shield className="w-3 h-3 mr-1" />
                               管理者
@@ -408,8 +410,8 @@ export default function Staff() {
                   
                   <div className="flex items-center justify-between">
                     <div className="flex items-center space-x-2">
-                      <Badge className={getRoleBadge(member.role)}>
-                        {member.role === "admin" ? (
+                      <Badge className={getRoleBadge(member.role || "staff")}>
+                        {(member.role || "staff") === "admin" ? (
                           <>
                             <Shield className="w-3 h-3 mr-1" />
                             管理者
