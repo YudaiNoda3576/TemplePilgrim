@@ -499,7 +499,7 @@ export class MemStorage implements IStorage {
     this.initializeDefaultData();
   }
 
-  private async initializeDefaultData() {
+  private initializeDefaultData() {
     // Create default temple
     const temple: Temple = {
       id: 1,
@@ -515,8 +515,7 @@ export class MemStorage implements IStorage {
     };
     this.temples.set(temple.id, temple);
 
-    // Create default admin user
-    const hashedPassword = await bcrypt.hash("admin123", 10);
+    // Create default admin user with pre-hashed password for admin123
     const adminUser: User = {
       id: this.currentUserId++,
       lastName: "管理者",
@@ -526,7 +525,7 @@ export class MemStorage implements IStorage {
       age: 45,
       gender: "男性",
       email: "admin@temple.org",
-      password: hashedPassword,
+      password: "$2b$10$9hU.8DAQAiW5Qpi9DpOwR.MG5sY0.MoVoSUPalJNINiRgKY2V3Obi", // admin123
       isActive: true,
       inviteToken: null,
       inviteExpires: null,
@@ -534,6 +533,66 @@ export class MemStorage implements IStorage {
       updatedAt: new Date(),
     };
     this.users.set(adminUser.id, adminUser);
+
+    // Create sample parishioners
+    const sampleParishioners = [
+      {
+        familyName: "田中",
+        familyNameKana: "タナカ",
+        firstName: "太郎",
+        firstNameKana: "タロウ",
+        email: "tanaka@example.com",
+        phone: "03-1234-5678",
+        cellPhone: "090-1234-5678",
+        postalCode: "100-0001",
+        prefecture: "東京都",
+        city: "千代田区",
+        address: "千代田1-2-3",
+        relationshipType: "danka",
+        notes: "",
+      },
+      {
+        familyName: "佐藤",
+        familyNameKana: "サトウ",
+        firstName: "花子",
+        firstNameKana: "ハナコ",
+        email: "sato@example.com",
+        phone: "03-5678-9012",
+        cellPhone: "",
+        postalCode: "100-0002",
+        prefecture: "東京都",
+        city: "千代田区",
+        address: "千代田2-3-4",
+        relationshipType: "sponsor",
+        notes: "",
+      },
+      {
+        familyName: "鈴木",
+        familyNameKana: "スズキ",
+        firstName: "一郎",
+        firstNameKana: "イチロウ",
+        email: "suzuki@example.com",
+        phone: "03-9876-5432",
+        cellPhone: "080-9876-5432",
+        postalCode: "100-0003",
+        prefecture: "東京都",
+        city: "千代田区",
+        address: "千代田3-4-5",
+        relationshipType: "danka",
+        notes: "定期参拝者",
+      },
+    ];
+
+    for (const parishionerData of sampleParishioners) {
+      const parishioner: Parishioner = {
+        id: this.currentParishionerId++,
+        ...parishionerData,
+        templeId: 1,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      };
+      this.parishioners.set(parishioner.id, parishioner);
+    }
   }
 
   // Temple methods
