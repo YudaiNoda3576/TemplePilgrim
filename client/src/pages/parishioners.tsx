@@ -28,8 +28,18 @@ export default function Parishioners() {
   });
 
   const { data: parishionerVisits, isLoading: isLoadingVisits } = useQuery({
-    queryKey: ["/api/visits", "parishioner", viewingVisitsParishioner?.id],
-    queryFn: () => apiRequest("GET", `/api/visits?parishionerId=${viewingVisitsParishioner!.id}`),
+    queryKey: ["/api/visits", { parishionerId: viewingVisitsParishioner?.id }],
+    queryFn: async () => {
+      if (!viewingVisitsParishioner?.id) return [];
+      const response = await fetch(`/api/visits?parishionerId=${viewingVisitsParishioner.id}`, {
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('token')}`,
+          'Content-Type': 'application/json',
+        },
+      });
+      if (!response.ok) throw new Error('Failed to fetch visits');
+      return response.json();
+    },
     enabled: !!viewingVisitsParishioner?.id,
   });
 
@@ -385,13 +395,6 @@ export default function Parishioners() {
           </DialogHeader>
           
           <div className="space-y-4">
-            {/* Debug Info */}
-            <div className="text-xs text-gray-500 border p-2 rounded">
-              <div>Loading: {isLoadingVisits ? 'Yes' : 'No'}</div>
-              <div>Data: {parishionerVisits ? `${parishionerVisits.length} visits` : 'null'}</div>
-              <div>Parishioner ID: {viewingVisitsParishioner?.id}</div>
-            </div>
-            
             {isLoadingVisits ? (
               <div className="space-y-3">
                 {[...Array(3)].map((_, i) => (
@@ -400,9 +403,9 @@ export default function Parishioners() {
                   </div>
                 ))}
               </div>
-            ) : parishionerVisits && parishionerVisits.length > 0 ? (
+            ) : parishionerVisits && Array.isArray(parishionerVisits) && parishionerVisits.length > 0 ? (
               <div className="space-y-3">
-                {parishionerVisits.map((visit) => (
+                {parishionerVisits.map((visit: any) => (
                   <div key={visit.id} className="border rounded-lg p-4 space-y-2">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center space-x-2">
