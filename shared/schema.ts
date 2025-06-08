@@ -56,12 +56,20 @@ export const parishioners = pgTable("parishioners", {
   email: varchar("email"),
   phone: varchar("phone"),
   cellPhone: varchar("cell_phone"),
+  notes: text("notes"),
+  relationshipType: varchar("relationship_type").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const parishionerAddresses = pgTable("parishioner_addresses", {
+  id: serial("id").primaryKey(),
+  parishionerId: integer("parishioner_id").references(() => parishioners.id, { onDelete: "cascade" }).notNull(),
   postalCode: varchar("postal_code"),
   prefecture: varchar("prefecture"),
   city: varchar("city"),
   address: varchar("address"),
-  notes: text("notes"),
-  relationshipType: varchar("relationship_type").notNull(),
+  isPrimary: boolean("is_primary").default(false).notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
@@ -130,8 +138,16 @@ export const parishionersRelations = relations(parishioners, ({ one, many }) => 
     fields: [parishioners.templeId],
     references: [temples.id],
   }),
+  addresses: many(parishionerAddresses),
   visits: many(visits),
   memorialRecords: many(memorialRecords),
+}));
+
+export const parishionerAddressesRelations = relations(parishionerAddresses, ({ one }) => ({
+  parishioner: one(parishioners, {
+    fields: [parishionerAddresses.parishionerId],
+    references: [parishioners.id],
+  }),
 }));
 
 // Insert schemas
@@ -165,12 +181,21 @@ export const insertParishionerSchema = createInsertSchema(parishioners).omit({
   email: z.string().email("正しいメールアドレスを入力してください").optional().or(z.literal("")),
   phone: z.string().optional(),
   cellPhone: z.string().optional(),
+  notes: z.string().optional(),
+  relationshipType: z.string().min(1, "関係種別は必須です"),
+});
+
+export const insertParishionerAddressSchema = createInsertSchema(parishionerAddresses).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+  parishionerId: true,
+}).extend({
   postalCode: z.string().optional(),
   prefecture: z.string().optional(),
   city: z.string().optional(),
   address: z.string().optional(),
-  notes: z.string().optional(),
-  relationshipType: z.string().min(1, "関係種別は必須です"),
+  isPrimary: z.boolean().default(false),
 });
 
 export const insertVisitSchema = createInsertSchema(visits).omit({
@@ -278,6 +303,8 @@ export type TempleUser = typeof templeUsers.$inferSelect;
 export type InsertTempleUser = z.infer<typeof insertTempleUserSchema>;
 export type Parishioner = typeof parishioners.$inferSelect;
 export type InsertParishioner = z.infer<typeof insertParishionerSchema>;
+export type ParishionerAddress = typeof parishionerAddresses.$inferSelect;
+export type InsertParishionerAddress = z.infer<typeof insertParishionerAddressSchema>;
 export type Visit = typeof visits.$inferSelect;
 export type InsertVisit = z.infer<typeof insertVisitSchema>;
 export type MemorialRecord = typeof memorialRecords.$inferSelect;
@@ -293,6 +320,10 @@ export type UserRegistration = z.infer<typeof userRegistrationSchema>;
 export type VisitWithRelations = Visit & {
   parishioner: Parishioner;
   staff: User;
+};
+
+export type ParishionerWithAddresses = Parishioner & {
+  addresses: ParishionerAddress[];
 };
 
 export type MemorialRecordWithParishioner = MemorialRecord & {
