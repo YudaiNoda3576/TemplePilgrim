@@ -27,14 +27,9 @@ export default function Parishioners() {
     queryKey: ["/api/parishioners"],
   });
 
-  const { data: parishionerVisits, isLoading: isLoadingVisits } = useQuery<VisitWithRelations[]>({
+  const { data: parishionerVisits, isLoading: isLoadingVisits } = useQuery({
     queryKey: ["/api/visits", "parishioner", viewingVisitsParishioner?.id],
-    queryFn: async () => {
-      if (!viewingVisitsParishioner?.id) return [];
-      const response = await apiRequest("GET", `/api/visits?parishionerId=${viewingVisitsParishioner.id}`);
-      console.log("Fetched visits for parishioner", viewingVisitsParishioner.id, ":", response);
-      return response;
-    },
+    queryFn: () => apiRequest("GET", `/api/visits?parishionerId=${viewingVisitsParishioner!.id}`),
     enabled: !!viewingVisitsParishioner?.id,
   });
 
@@ -390,6 +385,13 @@ export default function Parishioners() {
           </DialogHeader>
           
           <div className="space-y-4">
+            {/* Debug Info */}
+            <div className="text-xs text-gray-500 border p-2 rounded">
+              <div>Loading: {isLoadingVisits ? 'Yes' : 'No'}</div>
+              <div>Data: {parishionerVisits ? `${parishionerVisits.length} visits` : 'null'}</div>
+              <div>Parishioner ID: {viewingVisitsParishioner?.id}</div>
+            </div>
+            
             {isLoadingVisits ? (
               <div className="space-y-3">
                 {[...Array(3)].map((_, i) => (
