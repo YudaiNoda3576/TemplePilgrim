@@ -31,9 +31,11 @@ export default function Parishioners() {
     queryKey: ["/api/visits", "parishioner", viewingVisitsParishioner?.id],
     queryFn: async () => {
       if (!viewingVisitsParishioner?.id) return [];
-      return await apiRequest("GET", `/api/visits?parishionerId=${viewingVisitsParishioner.id}`);
+      const response = await apiRequest("GET", `/api/visits?parishionerId=${viewingVisitsParishioner.id}`);
+      console.log("Fetched visits for parishioner", viewingVisitsParishioner.id, ":", response);
+      return response;
     },
-    enabled: !!viewingVisitsParishioner?.id && visitsDialogOpen,
+    enabled: !!viewingVisitsParishioner?.id,
   });
 
   const deleteParishionerMutation = useMutation({
