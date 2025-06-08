@@ -20,6 +20,8 @@ export default function Visits() {
   const [selectedUser, setSelectedUser] = useState<UserType | null>(null);
   const [parishionerDetailsDialogOpen, setParishionerDetailsDialogOpen] = useState(false);
   const [selectedParishioner, setSelectedParishioner] = useState<Parishioner | null>(null);
+  const [editVisitDialogOpen, setEditVisitDialogOpen] = useState(false);
+  const [selectedVisit, setSelectedVisit] = useState<VisitWithRelations | null>(null);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -31,6 +33,11 @@ export default function Visits() {
   const handleParishionerClick = (parishioner: Parishioner) => {
     setSelectedParishioner(parishioner);
     setParishionerDetailsDialogOpen(true);
+  };
+
+  const handleEditVisit = (visit: VisitWithRelations) => {
+    setSelectedVisit(visit);
+    setEditVisitDialogOpen(true);
   };
 
   const { data: visits, isLoading } = useQuery<VisitWithRelations[]>({
@@ -191,7 +198,7 @@ export default function Visits() {
                       </TableCell>
                       <TableCell className="text-right">
                         <div className="flex items-center justify-end space-x-2">
-                          <Button variant="ghost" size="sm">
+                          <Button variant="ghost" size="sm" onClick={() => handleEditVisit(visit)}>
                             <Edit className="w-4 h-4" />
                           </Button>
                           <AlertDialog>
@@ -243,7 +250,7 @@ export default function Visits() {
                       </button>
                     </div>
                     <div className="flex items-center space-x-2">
-                      <Button variant="ghost" size="sm">
+                      <Button variant="ghost" size="sm" onClick={() => handleEditVisit(visit)}>
                         <Edit className="w-4 h-4" />
                       </Button>
                       <AlertDialog>
@@ -517,6 +524,22 @@ export default function Visits() {
                 </div>
               )}
             </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Edit Visit Dialog */}
+      <Dialog open={editVisitDialogOpen} onOpenChange={setEditVisitDialogOpen}>
+        <DialogContent className="max-w-[95vw] lg:max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>お参り記録の編集</DialogTitle>
+          </DialogHeader>
+          {selectedVisit && (
+            <VisitForm
+              editingVisit={selectedVisit}
+              onSuccess={() => setEditVisitDialogOpen(false)}
+              onCancel={() => setEditVisitDialogOpen(false)}
+            />
           )}
         </DialogContent>
       </Dialog>

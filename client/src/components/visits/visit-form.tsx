@@ -1,7 +1,7 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { insertVisitSchema, type InsertVisit, type Parishioner, type User } from "@shared/schema";
+import { insertVisitSchema, type InsertVisit, type Parishioner, type User, type VisitWithRelations } from "@shared/schema";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -14,6 +14,7 @@ interface VisitFormProps {
   onSuccess?: () => void;
   onCancel?: () => void;
   initialData?: Partial<InsertVisit>;
+  editingVisit?: VisitWithRelations;
 }
 
 const visitTypes = [
