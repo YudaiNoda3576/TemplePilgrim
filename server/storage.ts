@@ -1,10 +1,11 @@
 import bcrypt from "bcrypt";
 import { 
-  temples, users, templeUsers, parishioners, visits, memorialRecords, events,
+  temples, users, templeUsers, parishioners, parishionerAddresses, visits, memorialRecords, events,
   type Temple, type InsertTemple,
   type User, type InsertUser, 
   type TempleUser, type InsertTempleUser,
-  type Parishioner, type InsertParishioner,
+  type Parishioner, type InsertParishioner, type ParishionerWithAddresses,
+  type ParishionerAddress, type InsertParishionerAddress,
   type Visit, type InsertVisit, type VisitWithRelations,
   type MemorialRecord, type InsertMemorialRecord, type MemorialRecordWithParishioner,
   type Event, type InsertEvent, type EventWithRelations,
@@ -30,12 +31,18 @@ export interface IStorage {
   getAllStaff(): Promise<User[]>;
   
   // Parishioner methods
-  getParishioner(id: number): Promise<Parishioner | undefined>;
-  getAllParishioners(): Promise<Parishioner[]>;
-  createParishioner(parishioner: InsertParishioner): Promise<Parishioner>;
+  getParishioner(id: number): Promise<ParishionerWithAddresses | undefined>;
+  getAllParishioners(): Promise<ParishionerWithAddresses[]>;
+  createParishioner(parishioner: InsertParishioner, addresses: InsertParishionerAddress[]): Promise<ParishionerWithAddresses>;
   updateParishioner(id: number, updates: Partial<InsertParishioner>): Promise<Parishioner | undefined>;
   deleteParishioner(id: number): Promise<boolean>;
-  searchParishioners(query: string): Promise<Parishioner[]>;
+  searchParishioners(query: string): Promise<ParishionerWithAddresses[]>;
+  
+  // Address methods
+  createParishionerAddress(address: InsertParishionerAddress): Promise<ParishionerAddress>;
+  updateParishionerAddress(id: number, updates: Partial<InsertParishionerAddress>): Promise<ParishionerAddress | undefined>;
+  deleteParishionerAddress(id: number): Promise<boolean>;
+  getParishionerAddresses(parishionerId: number): Promise<ParishionerAddress[]>;
   
   // Visit methods
   getVisit(id: number): Promise<Visit | undefined>;

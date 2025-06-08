@@ -1,20 +1,47 @@
-import { useForm } from "react-hook-form";
+import { useForm, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { insertParishionerSchema, type InsertParishioner } from "@shared/schema";
+import { insertParishionerSchema, insertParishionerAddressSchema, type InsertParishioner, type InsertParishionerAddress } from "@shared/schema";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useState, useEffect } from "react";
+import { Plus, Trash2 } from "lucide-react";
+import { z } from "zod";
+
+// Create a comprehensive form schema that includes addresses
+const parishionerWithAddressesSchema = z.object({
+  // Parishioner basic info
+  familyName: z.string().min(1, "苗字は必須です"),
+  familyNameKana: z.string().min(1, "苗字フリガナは必須です"),
+  firstName: z.string().min(1, "名は必須です"),
+  firstNameKana: z.string().min(1, "名フリガナは必須です"),
+  email: z.string().email("正しいメールアドレスを入力してください").optional().or(z.literal("")),
+  phone: z.string().optional(),
+  cellPhone: z.string().optional(),
+  notes: z.string().optional(),
+  relationshipType: z.string().min(1, "関係種別は必須です"),
+  // Addresses array
+  addresses: z.array(z.object({
+    postalCode: z.string().optional(),
+    prefecture: z.string().optional(),
+    city: z.string().optional(),
+    address: z.string().optional(),
+    isPrimary: z.boolean().default(false),
+  })).min(1, "最低1つの住所が必要です"),
+});
+
+type ParishionerWithAddressesForm = z.infer<typeof parishionerWithAddressesSchema>;
 
 interface ParishionerFormProps {
   onSuccess?: () => void;
   onCancel?: () => void;
-  initialData?: Partial<InsertParishioner>;
+  initialData?: any;
   isEdit?: boolean;
   parishionerId?: number;
 }
