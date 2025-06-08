@@ -11,19 +11,26 @@ import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
 import { Plus, Search, Edit, Trash2, Calendar, User, Mail, Phone, MapPin, Users } from "lucide-react";
-import type { VisitWithRelations, User as UserType } from "@shared/schema";
+import type { VisitWithRelations, User as UserType, Parishioner } from "@shared/schema";
 
 export default function Visits() {
   const [searchQuery, setSearchQuery] = useState("");
   const [visitDialogOpen, setVisitDialogOpen] = useState(false);
   const [userDetailsDialogOpen, setUserDetailsDialogOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<UserType | null>(null);
+  const [parishionerDetailsDialogOpen, setParishionerDetailsDialogOpen] = useState(false);
+  const [selectedParishioner, setSelectedParishioner] = useState<Parishioner | null>(null);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
   const handleUserClick = (user: UserType) => {
     setSelectedUser(user);
     setUserDetailsDialogOpen(true);
+  };
+
+  const handleParishionerClick = (parishioner: Parishioner) => {
+    setSelectedParishioner(parishioner);
+    setParishionerDetailsDialogOpen(true);
   };
 
   const { data: visits, isLoading } = useQuery<VisitWithRelations[]>({
@@ -155,7 +162,12 @@ export default function Visits() {
                             <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
                               <User className="w-4 h-4 text-temple-blue" />
                             </div>
-                            <span className="font-medium">{visit.parishioner.familyName} {visit.parishioner.firstName}</span>
+                            <button
+                              onClick={() => handleParishionerClick(visit.parishioner)}
+                              className="font-medium text-left hover:text-temple-blue hover:underline focus:outline-none focus:text-temple-blue transition-colors duration-150 cursor-pointer"
+                            >
+                              {visit.parishioner.familyName} {visit.parishioner.firstName}
+                            </button>
                           </div>
                       </TableCell>
                       <TableCell>
@@ -223,7 +235,12 @@ export default function Visits() {
                       <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
                         <User className="w-4 h-4 text-temple-blue" />
                       </div>
-                      <span className="font-medium">{visit.parishioner.familyName} {visit.parishioner.firstName}</span>
+                      <button
+                        onClick={() => handleParishionerClick(visit.parishioner)}
+                        className="font-medium text-left hover:text-temple-blue hover:underline focus:outline-none focus:text-temple-blue transition-colors duration-150 cursor-pointer"
+                      >
+                        {visit.parishioner.familyName} {visit.parishioner.firstName}
+                      </button>
                     </div>
                     <div className="flex items-center space-x-2">
                       <Button variant="ghost" size="sm">
@@ -389,6 +406,114 @@ export default function Visits() {
                       </span>
                     )}
                   </p>
+                </div>
+              )}
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Parishioner Details Dialog */}
+      <Dialog open={parishionerDetailsDialogOpen} onOpenChange={setParishionerDetailsDialogOpen}>
+        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>檀家詳細情報</DialogTitle>
+          </DialogHeader>
+          {selectedParishioner && (
+            <div className="space-y-6">
+              {/* Basic Information */}
+              <div className="bg-gray-50 p-4 rounded-lg">
+                <h3 className="text-lg font-semibold text-gray-900 mb-3 flex items-center">
+                  <User className="w-5 h-5 mr-2 text-temple-blue" />
+                  基本情報
+                </h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="text-sm font-medium text-gray-500">氏名</label>
+                    <p className="text-gray-900 font-medium">
+                      {selectedParishioner.familyName} {selectedParishioner.firstName}
+                    </p>
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium text-gray-500">よみがな</label>
+                    <p className="text-gray-600">
+                      {selectedParishioner.familyNameKana} {selectedParishioner.firstNameKana}
+                    </p>
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium text-gray-500">続柄</label>
+                    <p className="text-gray-900">{selectedParishioner.relationshipType}</p>
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium text-gray-500">登録日</label>
+                    <p className="text-gray-900">
+                      {format(new Date(selectedParishioner.createdAt), "yyyy年M月d日")}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Contact Information */}
+              {(selectedParishioner.email || selectedParishioner.phone) && (
+                <div className="bg-gray-50 p-4 rounded-lg">
+                  <h3 className="text-lg font-semibold text-gray-900 mb-3 flex items-center">
+                    <Mail className="w-5 h-5 mr-2 text-temple-blue" />
+                    連絡先情報
+                  </h3>
+                  <div className="space-y-3">
+                    {selectedParishioner.email && (
+                      <div>
+                        <label className="text-sm font-medium text-gray-500">メールアドレス</label>
+                        <p className="text-gray-900">{selectedParishioner.email}</p>
+                      </div>
+                    )}
+                    {selectedParishioner.phone && (
+                      <div>
+                        <label className="text-sm font-medium text-gray-500">電話番号</label>
+                        <p className="text-gray-900">{selectedParishioner.phone}</p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* Address Information */}
+              {(selectedParishioner.postalCode || selectedParishioner.prefecture || selectedParishioner.city || selectedParishioner.address) && (
+                <div className="bg-gray-50 p-4 rounded-lg">
+                  <h3 className="text-lg font-semibold text-gray-900 mb-3 flex items-center">
+                    <MapPin className="w-5 h-5 mr-2 text-temple-blue" />
+                    住所情報
+                  </h3>
+                  <div className="space-y-3">
+                    {selectedParishioner.postalCode && (
+                      <div>
+                        <label className="text-sm font-medium text-gray-500">郵便番号</label>
+                        <p className="text-gray-900">{selectedParishioner.postalCode}</p>
+                      </div>
+                    )}
+                    {(selectedParishioner.prefecture || selectedParishioner.city) && (
+                      <div>
+                        <label className="text-sm font-medium text-gray-500">住所</label>
+                        <p className="text-gray-900">
+                          {selectedParishioner.prefecture}{selectedParishioner.city}
+                        </p>
+                      </div>
+                    )}
+                    {selectedParishioner.address && (
+                      <div>
+                        <label className="text-sm font-medium text-gray-500">詳細住所</label>
+                        <p className="text-gray-900">{selectedParishioner.address}</p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* Notes */}
+              {selectedParishioner.notes && (
+                <div className="bg-gray-50 p-4 rounded-lg">
+                  <h3 className="text-lg font-semibold text-gray-900 mb-3">備考</h3>
+                  <p className="text-gray-700 whitespace-pre-wrap">{selectedParishioner.notes}</p>
                 </div>
               )}
             </div>
