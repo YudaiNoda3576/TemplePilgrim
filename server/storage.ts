@@ -593,6 +593,41 @@ export class MemStorage implements IStorage {
       };
       this.parishioners.set(parishioner.id, parishioner);
     }
+
+    // Create sample visit records
+    const sampleVisits = [
+      {
+        parishionerId: 1, // 田中太郎
+        staffId: 1, // 管理者
+        visitedAt: new Date(2024, 5, 10, 14, 30),
+        visitType: "memorial_service",
+        remarks: "年忌法要を執り行いました",
+      },
+      {
+        parishionerId: 2, // 佐藤花子
+        staffId: 1, // 管理者
+        visitedAt: new Date(2024, 5, 15, 10, 0),
+        visitType: "monthly_offering",
+        remarks: "月参りのお参りでした",
+      },
+      {
+        parishionerId: 3, // 鈴木一郎
+        staffId: 1, // 管理者
+        visitedAt: new Date(2024, 5, 20, 16, 0),
+        visitType: "consultation",
+        remarks: "仏事に関するご相談",
+      },
+    ];
+
+    for (const visitData of sampleVisits) {
+      const visit: Visit = {
+        id: this.currentVisitId++,
+        ...visitData,
+        remarks: visitData.remarks || null,
+        createdAt: new Date(),
+      };
+      this.visits.set(visit.id, visit);
+    }
   }
 
   // Temple methods

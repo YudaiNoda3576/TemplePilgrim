@@ -26,7 +26,7 @@ const visitTypes = [
   { value: "annual_memorial", label: "年忌法要" },
 ];
 
-export default function VisitForm({ onSuccess, onCancel, initialData }: VisitFormProps) {
+export default function VisitForm({ onSuccess, onCancel, initialData, editingVisit }: VisitFormProps) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -41,11 +41,11 @@ export default function VisitForm({ onSuccess, onCancel, initialData }: VisitFor
   const form = useForm<InsertVisit>({
     resolver: zodResolver(insertVisitSchema),
     defaultValues: {
-      parishionerId: initialData?.parishionerId || 0,
-      staffId: initialData?.staffId || 0,
-      visitedAt: initialData?.visitedAt || new Date(),
-      visitType: initialData?.visitType || "",
-      remarks: initialData?.remarks || "",
+      parishionerId: editingVisit?.parishionerId || initialData?.parishionerId || 0,
+      staffId: editingVisit?.staffId || initialData?.staffId || 0,
+      visitedAt: editingVisit?.visitedAt || initialData?.visitedAt || new Date(),
+      visitType: editingVisit?.visitType || initialData?.visitType || "",
+      remarks: editingVisit?.remarks || initialData?.remarks || "",
     },
   });
 
@@ -72,8 +72,35 @@ export default function VisitForm({ onSuccess, onCancel, initialData }: VisitFor
     },
   });
 
+  const updateVisitMutation = useMutation({
+    mutationFn: async (data: InsertVisit) => {
+      const res = await apiRequest("PUT", `/api/visits/${editingVisit?.id}`, data);
+      return res.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "成功",
+        description: "お参り記録が正常に更新されました",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/visits"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/dashboard/stats"] });
+      onSuccess?.();
+    },
+    onError: (error: any) => {
+      toast({
+        title: "エラー",
+        description: error.message || "お参り記録の更新に失敗しました",
+        variant: "destructive",
+      });
+    },
+  });
+
   const onSubmit = (data: InsertVisit) => {
-    createVisitMutation.mutate(data);
+    if (editingVisit) {
+      updateVisitMutation.mutate(data);
+    } else {
+      createVisitMutation.mutate(data);
+    }
   };
 
   return (
@@ -191,9 +218,12 @@ export default function VisitForm({ onSuccess, onCancel, initialData }: VisitFor
         <Button
           type="submit"
           className="bg-temple-blue hover:bg-blue-700 order-1 lg:order-2"
-          disabled={createVisitMutation.isPending}
+          disabled={createVisitMutation.isPending || updateVisitMutation.isPending}
         >
-          {createVisitMutation.isPending ? "保存中..." : "お参り記録を保存"}
+          {(createVisitMutation.isPending || updateVisitMutation.isPending) 
+            ? "保存中..." 
+            : editingVisit ? "お参り記録を更新" : "お参り記録を保存"
+          }
         </Button>
       </div>
     </form>
