@@ -115,8 +115,29 @@ export default function ParishionerForm({
   const queryClient = useQueryClient();
   const [isLoadingPostal, setIsLoadingPostal] = useState(false);
 
+  const form = useForm<ParishionerWithAddressesForm>({
+    resolver: zodResolver(parishionerWithAddressesSchema),
+    defaultValues: {
+      familyName: initialData?.familyName || "",
+      familyNameKana: initialData?.familyNameKana || "",
+      firstName: initialData?.firstName || "",
+      firstNameKana: initialData?.firstNameKana || "",
+      email: initialData?.email || "",
+      phone: initialData?.phone || "",
+      cellPhone: initialData?.cellPhone || "",
+      notes: initialData?.notes || "",
+      relationshipType: initialData?.relationshipType || "",
+      addresses: initialData?.addresses || [{ postalCode: "", prefecture: "", city: "", address: "", isPrimary: true }],
+    },
+  });
+
+  const { fields, append, remove } = useFieldArray({
+    control: form.control,
+    name: "addresses",
+  });
+
   // 郵便番号から住所を検索する関数
-  const lookupPostalCode = async (postalCode: string) => {
+  const lookupPostalCode = async (postalCode: string, addressIndex: number) => {
     if (!postalCode || postalCode.length < 7) return;
     
     // ハイフンを除去して7桁の数字のみにする
@@ -131,8 +152,8 @@ export default function ParishionerForm({
       
       if (data.code === 200 && data.data) {
         // 都道府県と市区町村を自動入力
-        form.setValue("prefecture", data.data.pref);
-        form.setValue("city", data.data.city + data.data.town);
+        form.setValue(`addresses.${addressIndex}.prefecture`, data.data.pref);
+        form.setValue(`addresses.${addressIndex}.city`, data.data.city + data.data.town);
         
         toast({
           title: "住所自動入力",
@@ -156,24 +177,6 @@ export default function ParishionerForm({
       setIsLoadingPostal(false);
     }
   };
-
-  const form = useForm<InsertParishioner>({
-    resolver: zodResolver(insertParishionerSchema),
-    defaultValues: {
-      familyName: initialData?.familyName || "",
-      familyNameKana: initialData?.familyNameKana || "",
-      firstName: initialData?.firstName || "",
-      firstNameKana: initialData?.firstNameKana || "",
-      email: initialData?.email || "",
-      phone: initialData?.phone || "",
-      postalCode: initialData?.postalCode || "",
-      prefecture: initialData?.prefecture || "",
-      city: initialData?.city || "",
-      address: initialData?.address || "",
-      notes: initialData?.notes || "",
-      relationshipType: initialData?.relationshipType || "member",
-    },
-  });
 
   const createParishionerMutation = useMutation({
     mutationFn: async (data: InsertParishioner) => {

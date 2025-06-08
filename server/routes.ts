@@ -375,16 +375,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       console.log("Received parishioner data:", req.body);
       
+      const { addresses, ...parishionerData } = req.body;
+      
       // Add templeId from authenticated user context
-      const parishionerData = {
-        ...req.body,
+      const parishionerWithTemple = {
+        ...parishionerData,
         templeId: 1 // Default temple ID for now
       };
       
-      const validatedData = insertParishionerSchema.parse(parishionerData);
-      console.log("Validated data:", validatedData);
+      const validatedParishioner = insertParishionerSchema.parse(parishionerWithTemple);
       
-      const parishioner = await storage.createParishioner(validatedData);
+      // Validate addresses or provide default
+      const validatedAddresses = addresses?.map((addr: any) => 
+        insertParishionerAddressSchema.parse(addr)
+      ) || [{ postalCode: "", prefecture: "", city: "", address: "", isPrimary: true }];
+      
+      console.log("Validated parishioner:", validatedParishioner);
+      console.log("Validated addresses:", validatedAddresses);
+      
+      const parishioner = await storage.createParishioner(validatedParishioner, validatedAddresses);
       res.status(201).json(parishioner);
     } catch (error) {
       console.error("Parishioner creation error:", error);
