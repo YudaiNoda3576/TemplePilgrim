@@ -44,7 +44,8 @@ const authenticateToken = async (req: AuthRequest, res: Response, next: Function
       return res.status(401).json({ message: "User account is inactive" });
     }
     
-    req.user = { id: user.id, email: user.email, role: user.role || "staff" };
+    req.user = { id: user.id, email: user.email, role: decoded.role || "staff" };
+    console.log("Authentication successful - user:", { id: user.id, email: user.email, role: decoded.role || "staff" });
     next();
   } catch (error) {
     console.error("Token verification error:", error);
@@ -54,6 +55,7 @@ const authenticateToken = async (req: AuthRequest, res: Response, next: Function
 
 // Middleware to check admin role
 const requireAdmin = (req: AuthRequest, res: Response, next: Function) => {
+  console.log("requireAdmin check - user:", req.user, "role:", req.user?.role);
   if (req.user?.role !== "admin") {
     return res.status(403).json({ message: "Admin access required" });
   }
