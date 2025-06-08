@@ -181,17 +181,35 @@ export class DatabaseStorage implements IStorage {
     }));
   }
 
-  // Parishioner methods - Placeholder implementations
-  async getParishioner(id: number): Promise<Parishioner | undefined> {
+  // Parishioner methods with address support
+  async getParishioner(id: number): Promise<ParishionerWithAddresses | undefined> {
     const [parishioner] = await db.select().from(parishioners).where(eq(parishioners.id, id));
-    return parishioner;
+    if (!parishioner) return undefined;
+    
+    const addresses = await db.select().from(parishionerAddresses).where(eq(parishionerAddresses.parishionerId, id));
+    
+    return {
+      ...parishioner,
+      addresses: addresses
+    };
   }
 
-  async getAllParishioners(): Promise<Parishioner[]> {
-    return await db.select().from(parishioners);
+  async getAllParishioners(): Promise<ParishionerWithAddresses[]> {
+    const allParishioners = await db.select().from(parishioners);
+    
+    const result: ParishionerWithAddresses[] = [];
+    for (const parishioner of allParishioners) {
+      const addresses = await db.select().from(parishionerAddresses).where(eq(parishionerAddresses.parishionerId, parishioner.id));
+      result.push({
+        ...parishioner,
+        addresses: addresses
+      });
+    }
+    
+    return result;
   }
 
-  async createParishioner(parishionerData: InsertParishioner): Promise<Parishioner> {
+  async createParishioner(parishionerData: InsertParishioner, addresses: InsertParishionerAddress[]): Promise<ParishionerWithAddresses> {
     const insertData = {
       familyName: parishionerData.familyName,
       familyNameKana: parishionerData.familyNameKana,
@@ -199,17 +217,31 @@ export class DatabaseStorage implements IStorage {
       firstNameKana: parishionerData.firstNameKana || null,
       email: parishionerData.email || null,
       phone: parishionerData.phone || null,
-      postalCode: parishionerData.postalCode || null,
-      prefecture: parishionerData.prefecture || null,
-      city: parishionerData.city || null,
-      address: parishionerData.address || null,
+      cellPhone: parishionerData.cellPhone || null,
       notes: parishionerData.notes || null,
       relationshipType: parishionerData.relationshipType,
       templeId: parishionerData.templeId || 1,
     };
     
     const [parishioner] = await db.insert(parishioners).values(insertData).returning();
-    return parishioner;
+    
+    // Insert addresses
+    const createdAddresses = [];
+    for (const addressData of addresses) {
+      const [address] = await db
+        .insert(parishionerAddresses)
+        .values({
+          ...addressData,
+          parishionerId: parishioner.id,
+        })
+        .returning();
+      createdAddresses.push(address);
+    }
+    
+    return {
+      ...parishioner,
+      addresses: createdAddresses
+    };
   }
 
   async updateParishioner(id: number, updates: Partial<InsertParishioner>): Promise<Parishioner | undefined> {

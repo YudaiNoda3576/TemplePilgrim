@@ -198,6 +198,28 @@ export const insertParishionerAddressSchema = createInsertSchema(parishionerAddr
   isPrimary: z.boolean().default(false),
 });
 
+// Schema for creating parishioner with addresses
+export const parishionerWithAddressesSchema = z.object({
+  // Parishioner basic info
+  familyName: z.string().min(1, "苗字は必須です"),
+  familyNameKana: z.string().min(1, "苗字フリガナは必須です"),
+  firstName: z.string().min(1, "名は必須です"),
+  firstNameKana: z.string().min(1, "名フリガナは必須です"),
+  email: z.string().email("正しいメールアドレスを入力してください").optional().or(z.literal("")),
+  phone: z.string().optional(),
+  cellPhone: z.string().optional(),
+  notes: z.string().optional(),
+  relationshipType: z.string().min(1, "関係種別は必須です"),
+  // Addresses array
+  addresses: z.array(z.object({
+    postalCode: z.string().optional(),
+    prefecture: z.string().optional(),
+    city: z.string().optional(),
+    address: z.string().optional(),
+    isPrimary: z.boolean().default(false),
+  })).min(1, "最低1つの住所が必要です"),
+});
+
 export const insertVisitSchema = createInsertSchema(visits).omit({
   id: true,
   createdAt: true,
