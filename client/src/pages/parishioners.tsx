@@ -28,18 +28,7 @@ export default function Parishioners() {
   });
 
   const { data: parishionerVisits, isLoading: isLoadingVisits } = useQuery({
-    queryKey: ["/api/visits", { parishionerId: viewingVisitsParishioner?.id }],
-    queryFn: async () => {
-      if (!viewingVisitsParishioner?.id) return [];
-      const response = await fetch(`/api/visits?parishionerId=${viewingVisitsParishioner.id}`, {
-        headers: {
-          'Authorization': `Bearer ${localStorage.getItem('token')}`,
-          'Content-Type': 'application/json',
-        },
-      });
-      if (!response.ok) throw new Error('Failed to fetch visits');
-      return response.json();
-    },
+    queryKey: [`/api/visits?parishionerId=${viewingVisitsParishioner?.id}`],
     enabled: !!viewingVisitsParishioner?.id,
   });
 
