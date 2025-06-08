@@ -189,12 +189,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "User not found" });
       }
 
+      // For now, assign admin role to the first user (admin@temple.org)
+      // In a real implementation, you would query the templeUsers table for the role
+      const role = user.email === "admin@temple.org" ? "admin" : "staff";
+
       res.json({
         id: user.id,
         lastName: user.lastName,
         firstName: user.firstName,
         email: user.email,
-        role: user.role,
+        role: role,
+        name: `${user.lastName} ${user.firstName}`,
       });
     } catch (error) {
       res.status(500).json({ message: "Server error" });
