@@ -114,7 +114,7 @@ export default function VisitForm({ onSuccess, onCancel, initialData }: VisitFor
             <SelectContent>
               {staff?.map((member) => (
                 <SelectItem key={member.id} value={member.id.toString()}>
-                  {member.name} ({member.role})
+                  {member.lastName} {member.firstName}
                 </SelectItem>
               ))}
             </SelectContent>
