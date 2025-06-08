@@ -18,7 +18,7 @@ function AuthenticatedApp() {
   return (
     <div className="flex h-screen bg-gray-50">
       <Sidebar />
-      <main className="flex-1 overflow-auto lg:ml-0 pt-16 lg:pt-0">
+      <main className="flex-1 overflow-auto pt-16 lg:pt-6 lg:ml-64 lg:pl-6">
         <Switch>
           <Route path="/" component={Dashboard} />
           <Route path="/calendar" component={Calendar} />

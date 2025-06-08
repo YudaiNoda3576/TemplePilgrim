@@ -93,12 +93,12 @@ export default function Sidebar() {
           <div className="flex items-center space-x-3">
             <div className="w-8 h-8 bg-temple-blue rounded-full flex items-center justify-center">
               <span className="text-white text-xs font-medium">
-                {user?.name?.split(" ").map((n: string) => n[0]).join("") || "U"}
+                {user ? `${user.lastName?.[0] || ''}${user.firstName?.[0] || ''}` || "U" : "U"}
               </span>
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-sm font-medium text-gray-900 truncate">
-                {user?.name || "ユーザー"}
+                {user ? `${user.lastName || ''} ${user.firstName || ''}`.trim() || "ユーザー" : "ユーザー"}
               </p>
               <p className="text-xs text-gray-500 capitalize">{user?.role || "役職"}</p>
             </div>
@@ -177,7 +177,7 @@ export default function Sidebar() {
       </div>
 
       {/* Desktop Sidebar */}
-      <div className="hidden lg:block w-64 bg-white shadow-lg border-r border-gray-200">
+      <div className="hidden lg:block fixed left-0 top-0 bottom-0 w-64 bg-white shadow-lg border-r border-gray-200 z-40">
         {/* Header */}
         <div className="flex items-center px-6 py-4 border-b border-gray-200">
           <div className="flex items-center space-x-3">
@@ -193,12 +193,12 @@ export default function Sidebar() {
           <div className="flex items-center space-x-3">
             <div className="w-10 h-10 bg-temple-blue rounded-full flex items-center justify-center">
               <span className="text-white font-medium">
-                {user?.name?.split(" ").map((n: string) => n[0]).join("") || "U"}
+                {user ? `${user.lastName?.[0] || ''}${user.firstName?.[0] || ''}` || "U" : "U"}
               </span>
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-sm font-medium text-gray-900 truncate">
-                {user?.name || "ユーザー"}
+                {user ? `${user.lastName || ''} ${user.firstName || ''}`.trim() || "ユーザー" : "ユーザー"}
               </p>
               <p className="text-xs text-gray-500 capitalize">{user?.role || "役職"}</p>
             </div>
