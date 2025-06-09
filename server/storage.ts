@@ -518,12 +518,14 @@ export class MemStorage implements IStorage {
   private temples: Map<number, Temple>;
   private users: Map<number, User>;
   private parishioners: Map<number, Parishioner>;
+  private parishionerAddresses: Map<number, ParishionerAddress>;
   private visits: Map<number, Visit>;
   private memorialRecords: Map<number, MemorialRecord>;
   private events: Map<number, Event>;
   private currentTempleId: number = 1;
   private currentUserId: number = 1;
   private currentParishionerId: number = 1;
+  private currentAddressId: number = 1;
   private currentVisitId: number = 1;
   private currentMemorialId: number = 1;
   private currentEventId: number = 1;
@@ -532,6 +534,7 @@ export class MemStorage implements IStorage {
     this.temples = new Map();
     this.users = new Map();
     this.parishioners = new Map();
+    this.parishionerAddresses = new Map();
     this.visits = new Map();
     this.memorialRecords = new Map();
     this.events = new Map();
@@ -764,22 +767,67 @@ export class MemStorage implements IStorage {
   }
 
   // Parishioner methods
-  async getParishioner(id: number): Promise<Parishioner | undefined> {
-    return this.parishioners.get(id);
+  async getParishioner(id: number): Promise<ParishionerWithAddresses | undefined> {
+    const parishioner = this.parishioners.get(id);
+    if (!parishioner) return undefined;
+    
+    const addresses = Array.from(this.parishionerAddresses.values())
+      .filter(addr => addr.parishionerId === id);
+    
+    return {
+      ...parishioner,
+      addresses
+    };
   }
 
-  async getAllParishioners(): Promise<Parishioner[]> {
-    return Array.from(this.parishioners.values());
+  async getAllParishioners(): Promise<ParishionerWithAddresses[]> {
+    const parishioners = Array.from(this.parishioners.values());
+    return parishioners.map(parishioner => {
+      const addresses = Array.from(this.parishionerAddresses.values())
+        .filter(addr => addr.parishionerId === parishioner.id);
+      return {
+        ...parishioner,
+        addresses
+      };
+    });
   }
 
-  async createParishioner(insertParishioner: InsertParishioner): Promise<Parishioner> {
+  async createParishioner(insertParishioner: InsertParishioner, addresses: InsertParishionerAddress[]): Promise<ParishionerWithAddresses> {
     const parishioner: Parishioner = {
       ...insertParishioner,
       id: this.currentParishionerId++,
       createdAt: new Date(),
+      updatedAt: new Date(),
+      templeId: insertParishioner.templeId || 1,
+      email: insertParishioner.email || null,
+      phone: insertParishioner.phone || null,
+      cellPhone: insertParishioner.cellPhone || null,
+      notes: insertParishioner.notes || null,
     };
     this.parishioners.set(parishioner.id, parishioner);
-    return parishioner;
+    
+    // Create addresses
+    const createdAddresses: ParishionerAddress[] = [];
+    for (const addressData of addresses) {
+      const address: ParishionerAddress = {
+        id: this.currentAddressId++,
+        parishionerId: parishioner.id,
+        postalCode: addressData.postalCode || null,
+        prefecture: addressData.prefecture || null,
+        city: addressData.city || null,
+        address: addressData.address || null,
+        isPrimary: addressData.isPrimary || false,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      };
+      this.parishionerAddresses.set(address.id, address);
+      createdAddresses.push(address);
+    }
+    
+    return {
+      ...parishioner,
+      addresses: createdAddresses
+    };
   }
 
   async updateParishioner(id: number, updates: Partial<InsertParishioner>): Promise<Parishioner | undefined> {
