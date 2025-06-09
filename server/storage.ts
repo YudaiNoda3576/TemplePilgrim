@@ -867,13 +867,24 @@ export class MemStorage implements IStorage {
     return this.parishioners.delete(id);
   }
 
-  async searchParishioners(query: string): Promise<Parishioner[]> {
+  async searchParishioners(query: string): Promise<ParishionerWithAddresses[]> {
     const lowerQuery = query.toLowerCase();
-    return Array.from(this.parishioners.values()).filter(p =>
-      p.name.toLowerCase().includes(lowerQuery) ||
-      p.address?.toLowerCase().includes(lowerQuery) ||
-      p.region?.toLowerCase().includes(lowerQuery)
+    const filtered = Array.from(this.parishioners.values()).filter(p =>
+      p.familyName.toLowerCase().includes(lowerQuery) ||
+      p.firstName.toLowerCase().includes(lowerQuery) ||
+      p.familyNameKana.toLowerCase().includes(lowerQuery) ||
+      p.firstNameKana.toLowerCase().includes(lowerQuery) ||
+      (p.email && p.email.toLowerCase().includes(lowerQuery))
     );
+    
+    return filtered.map(parishioner => {
+      const addresses = Array.from(this.parishionerAddresses.values())
+        .filter(addr => addr.parishionerId === parishioner.id);
+      return {
+        ...parishioner,
+        addresses
+      };
+    });
   }
 
   // Visit methods
