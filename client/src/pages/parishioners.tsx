@@ -11,19 +11,19 @@ import ParishionerForm from "@/components/parishioners/parishioner-form-new";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { Plus, Search, Edit, Trash2, Users, User, Phone, MapPin, Calendar, Eye } from "lucide-react";
-import type { Parishioner, VisitWithRelations } from "@shared/schema";
+import type { ParishionerWithAddresses, VisitWithRelations } from "@shared/schema";
 import { format } from "date-fns";
 
 export default function Parishioners() {
   const [searchQuery, setSearchQuery] = useState("");
   const [parishionerDialogOpen, setParishionerDialogOpen] = useState(false);
-  const [editingParishioner, setEditingParishioner] = useState<Parishioner | null>(null);
-  const [viewingVisitsParishioner, setViewingVisitsParishioner] = useState<Parishioner | null>(null);
+  const [editingParishioner, setEditingParishioner] = useState<ParishionerWithAddresses | null>(null);
+  const [viewingVisitsParishioner, setViewingVisitsParishioner] = useState<ParishionerWithAddresses | null>(null);
   const [visitsDialogOpen, setVisitsDialogOpen] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  const { data: parishioners, isLoading } = useQuery<Parishioner[]>({
+  const { data: parishioners, isLoading } = useQuery<ParishionerWithAddresses[]>({
     queryKey: ["/api/parishioners"],
   });
 
@@ -214,11 +214,27 @@ export default function Parishioners() {
                         </div>
                       </TableCell>
                       <TableCell>
-                        {parishioner.prefecture && (
-                          <Badge className={getRegionColor(parishioner.prefecture)}>
-                            {parishioner.prefecture}
-                          </Badge>
-                        )}
+                        <div className="space-y-1">
+                          {parishioner.addresses?.map((address, index) => (
+                            <div key={index} className="flex items-center text-sm">
+                              <MapPin className="w-3 h-3 mr-1 text-gray-400" />
+                              <span className="text-gray-600">
+                                {address.prefecture && (
+                                  <Badge variant="secondary" className="mr-1 text-xs">
+                                    {address.prefecture}
+                                  </Badge>
+                                )}
+                                {address.city}
+                              </span>
+                              {address.isPrimary && (
+                                <Badge variant="outline" className="ml-1 text-xs">メイン</Badge>
+                              )}
+                            </div>
+                          ))}
+                          {(!parishioner.addresses || parishioner.addresses.length === 0) && (
+                            <span className="text-gray-400 text-sm">住所未登録</span>
+                          )}
+                        </div>
                       </TableCell>
                       <TableCell className="max-w-xs">
                         <span className="text-sm text-gray-600 truncate block">
