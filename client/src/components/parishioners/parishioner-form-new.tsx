@@ -423,7 +423,7 @@ export default function ParishionerForm({
                   )}
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-4">
                   <div>
                     <Label htmlFor={`postalCode-${index}`}>郵便番号</Label>
                     <div className="flex gap-2">
@@ -432,6 +432,7 @@ export default function ParishionerForm({
                         {...form.register(`addresses.${index}.postalCode`)}
                         placeholder="123-4567"
                         maxLength={8}
+                        className="flex-1"
                       />
                       <Button
                         type="button"
@@ -442,38 +443,41 @@ export default function ParishionerForm({
                           lookupPostalCode(postalCode || "", index);
                         }}
                         disabled={isLoadingPostal}
+                        className="shrink-0"
                       >
                         {isLoadingPostal ? "検索中..." : "住所検索"}
                       </Button>
                     </div>
                   </div>
 
-                  <div>
-                    <Label htmlFor={`prefecture-${index}`}>都道府県</Label>
-                    <Select 
-                      onValueChange={(value) => form.setValue(`addresses.${index}.prefecture`, value)}
-                      defaultValue={form.getValues(`addresses.${index}.prefecture`)}
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder="都道府県を選択" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {prefectures.map((pref) => (
-                          <SelectItem key={pref.value} value={pref.value}>
-                            {pref.label}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <Label htmlFor={`prefecture-${index}`}>都道府県</Label>
+                      <Select 
+                        onValueChange={(value) => form.setValue(`addresses.${index}.prefecture`, value)}
+                        defaultValue={form.getValues(`addresses.${index}.prefecture`)}
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="都道府県を選択" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {prefectures.map((pref) => (
+                            <SelectItem key={pref.value} value={pref.value}>
+                              {pref.label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
 
-                  <div>
-                    <Label htmlFor={`city-${index}`}>市区町村</Label>
-                    <Input
-                      id={`city-${index}`}
-                      {...form.register(`addresses.${index}.city`)}
-                      placeholder="渋谷区"
-                    />
+                    <div>
+                      <Label htmlFor={`city-${index}`}>市区町村</Label>
+                      <Input
+                        id={`city-${index}`}
+                        {...form.register(`addresses.${index}.city`)}
+                        placeholder="渋谷区"
+                      />
+                    </div>
                   </div>
 
                   <div>

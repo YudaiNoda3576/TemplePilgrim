@@ -129,7 +129,7 @@ export default function Staff() {
   return (
     <div className="p-3 lg:p-6">
       {/* Header */}
-      <header className="bg-white shadow-sm border-b border-gray-200 -m-3 lg:-m-6 mb-6">
+      <header className="bg-white shadow-sm border-b border-gray-200 mb-6">
         <div className="px-3 lg:px-6 py-4">
           <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between">
             <div className="mb-4 lg:mb-0">
@@ -223,7 +223,7 @@ export default function Staff() {
         </div>
       </header>
 
-      <Card>
+      <Card className="mt-6">
         <CardHeader>
           <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
             <CardTitle>寺務員一覧</CardTitle>

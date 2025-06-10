@@ -5,7 +5,8 @@ import bcrypt from "bcrypt";
 import { storage } from "./storage";
 import { 
   loginSchema, 
-  insertParishionerSchema, 
+  insertParishionerSchema,
+  insertParishionerAddressSchema,
   insertVisitSchema, 
   insertMemorialRecordSchema,
   insertEventSchema,
