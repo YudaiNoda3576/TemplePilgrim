@@ -37,14 +37,12 @@ export default function ParishionerLogin() {
       setIsLoading(true);
       setError("");
 
-      const response = await apiRequest("/api/parishioner/login", {
-        method: "POST",
-        body: JSON.stringify(data),
-      });
+      const response = await apiRequest("POST", "/api/parishioner/login", data);
+      const result = await response.json();
 
       // Store token and parishioner info
-      localStorage.setItem("parishioner_token", response.token);
-      localStorage.setItem("parishioner_info", JSON.stringify(response.parishioner));
+      localStorage.setItem("parishioner_token", result.token);
+      localStorage.setItem("parishioner_info", JSON.stringify(result.parishioner));
       
       // Redirect to parishioner dashboard
       setLocation("/parishioner/dashboard");
