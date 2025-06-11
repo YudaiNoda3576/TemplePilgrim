@@ -127,11 +127,17 @@ export default function LoginForm() {
             </form>
 
             {/* Sign Up Link */}
-            <div className="mt-6 pt-6 border-t border-gray-200 text-center">
+            <div className="mt-6 pt-6 border-t border-gray-200 text-center space-y-3">
               <p className="text-sm text-gray-600">
                 初めてご利用の方は{" "}
                 <Link href="/register" className="font-medium text-temple-blue hover:text-blue-700">
                   新規登録
+                </Link>
+              </p>
+              <p className="text-sm text-gray-600">
+                檀家の方は{" "}
+                <Link href="/parishioner/login" className="font-medium text-green-600 hover:text-green-700">
+                  檀家ログイン
                 </Link>
               </p>
             </div>

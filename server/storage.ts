@@ -654,11 +654,35 @@ export class MemStorage implements IStorage {
         id: this.currentParishionerId++,
         ...parishionerData,
         templeId: 1,
+        password: null,
+        isActive: true,
+        lastLoginAt: null,
         createdAt: new Date(),
         updatedAt: new Date(),
       };
       this.parishioners.set(parishioner.id, parishioner);
     }
+
+    // Create a test parishioner with pre-configured password for testing
+    const testParishioner: Parishioner = {
+      id: this.currentParishionerId++,
+      familyName: "テスト",
+      familyNameKana: "テスト",
+      firstName: "檀家",
+      firstNameKana: "ダンカ",
+      email: "test@danka.com",
+      phone: "03-0000-0000",
+      cellPhone: "080-0000-0000",
+      notes: "テスト用檀家アカウント",
+      relationshipType: "danka",
+      templeId: 1,
+      password: "$2b$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi", // password: "password"
+      isActive: true,
+      lastLoginAt: null,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    this.parishioners.set(testParishioner.id, testParishioner);
 
     // Create sample visit records
     const sampleVisits = [

@@ -50,6 +50,8 @@ function AppContent() {
     return (
       <Switch>
         <Route path="/register" component={Register} />
+        <Route path="/parishioner/login" component={ParishionerLogin} />
+        <Route path="/parishioner/dashboard" component={ParishionerDashboard} />
         <Route component={Login} />
       </Switch>
     );
