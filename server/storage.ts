@@ -32,9 +32,12 @@ export interface IStorage {
   
   // Parishioner methods
   getParishioner(id: number): Promise<ParishionerWithAddresses | undefined>;
+  getParishionerByEmail(email: string): Promise<Parishioner | undefined>;
   getAllParishioners(): Promise<ParishionerWithAddresses[]>;
   createParishioner(parishioner: InsertParishioner, addresses: InsertParishionerAddress[]): Promise<ParishionerWithAddresses>;
   updateParishioner(id: number, updates: Partial<InsertParishioner>): Promise<Parishioner | undefined>;
+  setupParishionerPassword(email: string, password: string): Promise<boolean>;
+  updateParishionerLastLogin(id: number): Promise<void>;
   deleteParishioner(id: number): Promise<boolean>;
   searchParishioners(query: string): Promise<ParishionerWithAddresses[]>;
   

@@ -58,6 +58,9 @@ export const parishioners = pgTable("parishioners", {
   cellPhone: varchar("cell_phone"),
   notes: text("notes"),
   relationshipType: varchar("relationship_type").notNull(),
+  password: varchar("password"), // For parishioner login
+  isActive: boolean("is_active").default(true).notNull(), // Account status
+  lastLoginAt: timestamp("last_login_at"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
@@ -309,6 +312,22 @@ export const loginSchema = z.object({
   password: z.string().min(1),
 });
 
+// Parishioner login schema
+export const parishionerLoginSchema = z.object({
+  email: z.string().email("正しいメールアドレスを入力してください"),
+  password: z.string().min(1, "パスワードを入力してください"),
+});
+
+// Parishioner password setup schema
+export const parishionerPasswordSetupSchema = z.object({
+  email: z.string().email("正しいメールアドレスを入力してください"),
+  password: z.string().min(6, "パスワードは6文字以上で入力してください"),
+  confirmPassword: z.string().min(6, "確認パスワードを入力してください"),
+}).refine((data) => data.password === data.confirmPassword, {
+  message: "パスワードが一致しません",
+  path: ["confirmPassword"],
+});
+
 // Staff invitation schema
 export const inviteStaffSchema = z.object({
   name: z.string().min(1),
@@ -334,6 +353,8 @@ export type InsertMemorialRecord = z.infer<typeof insertMemorialRecordSchema>;
 export type Event = typeof events.$inferSelect;
 export type InsertEvent = z.infer<typeof insertEventSchema>;
 export type LoginRequest = z.infer<typeof loginSchema>;
+export type ParishionerLoginRequest = z.infer<typeof parishionerLoginSchema>;
+export type ParishionerPasswordSetup = z.infer<typeof parishionerPasswordSetupSchema>;
 export type InviteStaffRequest = z.infer<typeof inviteStaffSchema>;
 export type TempleRegistration = z.infer<typeof templeRegistrationSchema>;
 export type UserRegistration = z.infer<typeof userRegistrationSchema>;
