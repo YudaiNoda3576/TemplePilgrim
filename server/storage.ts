@@ -247,6 +247,27 @@ export class DatabaseStorage implements IStorage {
     };
   }
 
+  async getParishionerByEmail(email: string): Promise<Parishioner | undefined> {
+    const [parishioner] = await db.select().from(parishioners).where(eq(parishioners.email, email));
+    return parishioner;
+  }
+
+  async setupParishionerPassword(email: string, password: string): Promise<boolean> {
+    const hashedPassword = await bcrypt.hash(password, 10);
+    const result = await db
+      .update(parishioners)
+      .set({ password: hashedPassword })
+      .where(eq(parishioners.email, email));
+    return (result.rowCount ?? 0) > 0;
+  }
+
+  async updateParishionerLastLogin(id: number): Promise<void> {
+    await db
+      .update(parishioners)
+      .set({ lastLoginAt: new Date() })
+      .where(eq(parishioners.id, id));
+  }
+
   async updateParishioner(id: number, updates: Partial<InsertParishioner>): Promise<Parishioner | undefined> {
     const [parishioner] = await db.update(parishioners).set(updates).where(eq(parishioners.id, id)).returning();
     return parishioner;
@@ -831,6 +852,28 @@ export class MemStorage implements IStorage {
       ...parishioner,
       addresses: createdAddresses
     };
+  }
+
+  async getParishionerByEmail(email: string): Promise<Parishioner | undefined> {
+    return Array.from(this.parishioners.values()).find(p => p.email === email);
+  }
+
+  async setupParishionerPassword(email: string, password: string): Promise<boolean> {
+    const parishioner = await this.getParishionerByEmail(email);
+    if (!parishioner) return false;
+    
+    const hashedPassword = await bcrypt.hash(password, 10);
+    const updatedParishioner = { ...parishioner, password: hashedPassword };
+    this.parishioners.set(parishioner.id, updatedParishioner);
+    return true;
+  }
+
+  async updateParishionerLastLogin(id: number): Promise<void> {
+    const parishioner = this.parishioners.get(id);
+    if (parishioner) {
+      const updatedParishioner = { ...parishioner, lastLoginAt: new Date() };
+      this.parishioners.set(id, updatedParishioner);
+    }
   }
 
   async updateParishioner(id: number, updates: Partial<InsertParishioner>): Promise<Parishioner | undefined> {

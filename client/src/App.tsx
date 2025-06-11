@@ -12,6 +12,8 @@ import Visits from "@/pages/visits";
 import Parishioners from "@/pages/parishioners";
 import Memorial from "@/pages/memorial";
 import Staff from "@/pages/staff";
+import ParishionerLogin from "@/pages/parishioner-login";
+import ParishionerDashboard from "@/pages/parishioner-dashboard";
 import Sidebar from "@/components/layout/sidebar";
 
 function AuthenticatedApp() {

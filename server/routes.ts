@@ -5,6 +5,8 @@ import bcrypt from "bcrypt";
 import { storage } from "./storage";
 import { 
   loginSchema, 
+  parishionerLoginSchema,
+  parishionerPasswordSetupSchema,
   insertParishionerSchema,
   insertParishionerAddressSchema,
   insertVisitSchema, 
@@ -204,6 +206,96 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     } catch (error) {
       res.status(500).json({ message: "Server error" });
+    }
+  });
+
+  // Parishioner authentication routes
+  app.post("/api/parishioner/login", async (req: Request, res: Response) => {
+    try {
+      const parseResult = parishionerLoginSchema.safeParse(req.body);
+      if (!parseResult.success) {
+        return res.status(400).json({ 
+          message: "入力データに誤りがあります",
+          errors: parseResult.error.errors 
+        });
+      }
+
+      const { email, password } = parseResult.data;
+      
+      const parishioner = await storage.getParishionerByEmail(email);
+      if (!parishioner || !parishioner.password) {
+        return res.status(401).json({ message: "メールアドレスまたはパスワードが正しくありません" });
+      }
+
+      if (!parishioner.isActive) {
+        return res.status(401).json({ message: "アカウントが無効になっています" });
+      }
+
+      const isValidPassword = await bcrypt.compare(password, parishioner.password);
+      if (!isValidPassword) {
+        return res.status(401).json({ message: "メールアドレスまたはパスワードが正しくありません" });
+      }
+
+      // Update last login time
+      await storage.updateParishionerLastLogin(parishioner.id);
+
+      const token = jwt.sign(
+        { 
+          id: parishioner.id, 
+          email: parishioner.email, 
+          type: "parishioner" 
+        },
+        JWT_SECRET,
+        { expiresIn: "24h" }
+      );
+
+      res.json({
+        token,
+        parishioner: {
+          id: parishioner.id,
+          email: parishioner.email,
+          familyName: parishioner.familyName,
+          firstName: parishioner.firstName,
+          familyNameKana: parishioner.familyNameKana,
+          firstNameKana: parishioner.firstNameKana,
+        },
+      });
+    } catch (error) {
+      console.error("Parishioner login error:", error);
+      res.status(500).json({ message: "ログイン処理中にエラーが発生しました" });
+    }
+  });
+
+  app.post("/api/parishioner/setup-password", async (req: Request, res: Response) => {
+    try {
+      const parseResult = parishionerPasswordSetupSchema.safeParse(req.body);
+      if (!parseResult.success) {
+        return res.status(400).json({ 
+          message: "入力データに誤りがあります",
+          errors: parseResult.error.errors 
+        });
+      }
+
+      const { email, password } = parseResult.data;
+      
+      const parishioner = await storage.getParishionerByEmail(email);
+      if (!parishioner) {
+        return res.status(404).json({ message: "指定されたメールアドレスの檀家が見つかりません" });
+      }
+
+      if (parishioner.password) {
+        return res.status(400).json({ message: "このアカウントは既にパスワードが設定されています" });
+      }
+
+      const success = await storage.setupParishionerPassword(email, password);
+      if (!success) {
+        return res.status(500).json({ message: "パスワードの設定に失敗しました" });
+      }
+
+      res.json({ message: "パスワードが正常に設定されました" });
+    } catch (error) {
+      console.error("Password setup error:", error);
+      res.status(500).json({ message: "パスワード設定中にエラーが発生しました" });
     }
   });
 
